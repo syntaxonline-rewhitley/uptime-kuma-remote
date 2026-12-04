@@ -23,7 +23,7 @@
             return new MonitorDefinition
             {
                 Id = monitorId,
-                MonitorType = "Ping", // Example monitor type
+                MonitorType = "ping", // Example monitor type
                 NotificationUrl = "http://example.com/notify" // Example notification URL
             };
         }
