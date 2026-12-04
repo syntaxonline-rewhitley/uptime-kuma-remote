@@ -36,9 +36,8 @@ namespace UptimeKumaRemoteServices.Commands
                                                                                      // .
 
             var result = await executor.ExecuteAsync(); // Execute the monitor command using the executor.
-            var url = $"{monitorDefinition.NotificationUrl}?status={(result?"Up":"Down")}"; // Get the notification URL from the monitor definition.
 
-            await _uptimeKumaService.NotifyKumaAsync(url); // Notify Uptime Kuma after executing the command.
+            await _uptimeKumaService.NotifyKumaAsync(monitorDefinition.NotificationUrl, result); // Notify Uptime Kuma after executing the command.
 
             return new ExecuteMonitorResult
             {
