@@ -23,26 +23,41 @@ public class MonitorController : ControllerBase
     public async Task<IActionResult> CreateMonitorAsync(MonitorDefinition monitorDefinition)
     {
         var result = await _monitorUnitOfWork.CreateMonitorAsync(monitorDefinition);
-        return Ok(result);
+        return CreatedAtRoute("GetMonitor", new { id = result.Id }, result);
     }
+
+    [HttpGet("{id}", Name = "GetMonitor")]
+    public async Task<IActionResult> GetMonitorAsync(int id)
+    {
+        var result = await _monitorUnitOfWork.GetMonitorAsync(id);
+        return result is null ? NotFound() : Ok(result);
+    }
+
     [HttpPut("{id}")]
     public async Task<IActionResult> UpdateMonitorAsync(int id, MonitorDefinition monitorDefinition)
     {
         var result = await _monitorUnitOfWork.UpdateMonitoryAsync(id, monitorDefinition);
-        return Ok(result);
+        return result is null ? NotFound() : Ok(result);
     }
 
     [HttpDelete("{id}")]
     public async Task<IActionResult> DeleteMonitorAsync(int id)
     {
-        var result = await _monitorUnitOfWork.DeleteMonitorAsync(id);
-        return Ok(result);
+        var deleted = await _monitorUnitOfWork.DeleteMonitorAsync(id);
+        return deleted ? NoContent() : NotFound();
     }
 
     [HttpPost("{id}/execute")]
     public async Task<IActionResult> ExecuteMonitorCommandAsync(int id)
     {
-        var result = await _monitorUnitOfWork.ExecuteMonitorCommandAsync(id);
-        return Ok(result);
+        try
+        {
+            var result = await _monitorUnitOfWork.ExecuteMonitorCommandAsync(id);
+            return Ok(result);
+        }
+        catch (KeyNotFoundException)
+        {
+            return NotFound();
+        }
     }
 }

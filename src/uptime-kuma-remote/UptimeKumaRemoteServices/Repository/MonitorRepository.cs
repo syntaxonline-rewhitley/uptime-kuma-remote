@@ -3,42 +3,56 @@
     public class MonitorDefinition
     {
         public int Id { get; set; }
-        public string MonitorType { get; set; }
-        public string NotificationUrl { get; set; }
-
+        public required string MonitorType { get; set; }
+        public required string NotificationUrl { get; set; }
     }
 
     public class MonitorRepository
     {
+        private readonly MonitorDbContext _dbContext;
+
+        public MonitorRepository(MonitorDbContext dbContext)
+        {
+            _dbContext = dbContext;
+        }
 
         public async Task<MonitorDefinition> CreateAsync(MonitorDefinition monitorDefinition)
         {
-            monitorDefinition.Id = new Random().Next(1, 1000); // Simulate ID generation
+            _dbContext.Monitors.Add(monitorDefinition);
+            await _dbContext.SaveChangesAsync();
             return monitorDefinition;
         }
 
-        public async Task<MonitorDefinition> GetAsync(int monitorId)
+        public async Task<MonitorDefinition?> GetAsync(int monitorId)
         {
-            // Simulate fetching a monitor definition from a data source.
-            return new MonitorDefinition
+            return await _dbContext.Monitors.FindAsync(monitorId);
+        }
+
+        public async Task<MonitorDefinition?> UpdateAsync(int monitorId, MonitorDefinition monitorDefinition)
+        {
+            var existing = await _dbContext.Monitors.FindAsync(monitorId);
+            if (existing is null)
             {
-                Id = monitorId,
-                MonitorType = "ping", // Example monitor type
-                NotificationUrl = "http://example.com/notify" // Example notification URL
-            };
-        }
+                return null;
+            }
 
-        public async Task<MonitorDefinition> UpdateAsync(int monitorId, MonitorDefinition monitorDefinition)
-        {
-            // Simulate updating a monitor definition in a data source.
-            monitorDefinition.Id = monitorId;
-            return monitorDefinition;
+            existing.MonitorType = monitorDefinition.MonitorType;
+            existing.NotificationUrl = monitorDefinition.NotificationUrl;
+            await _dbContext.SaveChangesAsync();
+            return existing;
         }
 
         public async Task<bool> DeleteAsync(int monitorId)
         {
-            // Simulate deleting a monitor definition from a data source.
+            var existing = await _dbContext.Monitors.FindAsync(monitorId);
+            if (existing is null)
+            {
+                return false;
+            }
+
+            _dbContext.Monitors.Remove(existing);
+            await _dbContext.SaveChangesAsync();
             return true;
-        }   
+        }
     }
 }

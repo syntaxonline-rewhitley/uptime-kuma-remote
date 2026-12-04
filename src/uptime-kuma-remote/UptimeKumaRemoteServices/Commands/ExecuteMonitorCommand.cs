@@ -30,7 +30,8 @@ namespace UptimeKumaRemoteServices.Commands
         public async Task<ExecuteMonitorResult> HandleAsync(ExecuteMonitorCommand command)
         {
             // Implement the logic to handle the monitor command using the monitor executor.
-            var monitorDefinition = await _monitorRepository.GetAsync(command.MonitorId);
+            var monitorDefinition = await _monitorRepository.GetAsync(command.MonitorId)
+                ?? throw new KeyNotFoundException($"Monitor {command.MonitorId} was not found.");
 
             var executor = _executionFactory.CreateExecutor(monitorDefinition.MonitorType); // Create the appropriate executor based on the monitor type
                                                                                      // .
