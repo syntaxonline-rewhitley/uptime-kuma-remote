@@ -22,7 +22,7 @@ builder.Services.AddScoped<MonitorUnitOfWork>();
 builder.Services.AddScoped<ICommandHandler<ExecuteMonitorCommand, ExecuteMonitorResult>, ExecuteMonitorCommandHandler>();
 builder.Services.AddScoped<UptimeKumaService>();
 builder.Services.AddScoped<ExecutionFactory>();
-builder.Services.AddKeyedScoped<IMonitorExecutor, PingMonitorExecutor>("ping");
+builder.Services.AddKeyedScoped<IMonitorExecutor<PingMonitorConfiguration>, PingMonitorExecutor>("ping");
 
 var app = builder.Build();
 

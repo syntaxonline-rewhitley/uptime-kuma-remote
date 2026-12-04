@@ -5,6 +5,7 @@
         public int Id { get; set; }
         public required string MonitorType { get; set; }
         public required string NotificationUrl { get; set; }
+        public required string Configuration { get; set; }
     }
 
     public class MonitorRepository

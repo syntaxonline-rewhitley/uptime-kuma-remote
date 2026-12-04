@@ -9,9 +9,9 @@ public class ExecutionFactory
     {
         _serviceProvider = serviceProvider;
     }
-    public IMonitorExecutor CreateExecutor(string monitorType)
+    public IMonitorExecutor<TConfigurationType> CreateExecutor<TConfigurationType>(string monitorType)
     {
-        return _serviceProvider.GetKeyedService<IMonitorExecutor>(monitorType) ?? throw new NotImplementedException($"Monitor type '{monitorType}' is not supported.");
+        return _serviceProvider.GetKeyedService<IMonitorExecutor<TConfigurationType>>(monitorType) ?? throw new NotImplementedException($"Monitor type '{monitorType}' is not supported.");
     }
 
 }

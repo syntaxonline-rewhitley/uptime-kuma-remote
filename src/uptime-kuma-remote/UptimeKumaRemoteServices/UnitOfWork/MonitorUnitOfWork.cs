@@ -20,7 +20,8 @@ namespace UptimeKumaRemoteServices.UnitOfWork
             var result = await _monitorRepository.CreateAsync(new MonitorDefinition
             {
                 MonitorType = monitorDefinition.MonitorType,
-                NotificationUrl = monitorDefinition.NotificationUrl
+                NotificationUrl = monitorDefinition.NotificationUrl,
+                Configuration = monitorDefinition.Configuration
             });
             return result;
         }
@@ -29,7 +30,8 @@ namespace UptimeKumaRemoteServices.UnitOfWork
             var result = await _monitorRepository.UpdateAsync(id, new MonitorDefinition
             {
                 MonitorType = monitorDefinition.MonitorType,
-                NotificationUrl = monitorDefinition.NotificationUrl
+                NotificationUrl = monitorDefinition.NotificationUrl,
+                Configuration = monitorDefinition.Configuration
             });
             return result;
         }

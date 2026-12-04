@@ -1,6 +1,8 @@
 ﻿using UptimeKumaRemoteServices.Abstractions;
 using UptimeKumaRemoteServices.Services;
 using UptimeKumaRemoteServices.Repository;
+using UptimeKumaRemoteServices.MonitorExecutors;
+using System.Text.Json;
 namespace UptimeKumaRemoteServices.Commands
 {
 
@@ -33,10 +35,13 @@ namespace UptimeKumaRemoteServices.Commands
             var monitorDefinition = await _monitorRepository.GetAsync(command.MonitorId)
                 ?? throw new KeyNotFoundException($"Monitor {command.MonitorId} was not found.");
 
-            var executor = _executionFactory.CreateExecutor(monitorDefinition.MonitorType); // Create the appropriate executor based on the monitor type
-                                                                                     // .
+            var executor = _executionFactory.CreateExecutor<PingMonitorConfiguration>(monitorDefinition.MonitorType); // Create the appropriate executor based on the monitor type
+                               
+            var config = JsonSerializer.Deserialize<PingMonitorConfiguration>(monitorDefinition.Configuration)
+                ?? throw new InvalidOperationException($"Failed to deserialize configuration for monitor {monitorDefinition.Id}.");
 
-            var result = await executor.ExecuteAsync(); // Execute the monitor command using the executor.
+            var result = await executor.ExecuteAsync(config); // Execute the monitor command using the executor.
+
 
             await _uptimeKumaService.NotifyKumaAsync(monitorDefinition.NotificationUrl, result); // Notify Uptime Kuma after executing the command.
 
