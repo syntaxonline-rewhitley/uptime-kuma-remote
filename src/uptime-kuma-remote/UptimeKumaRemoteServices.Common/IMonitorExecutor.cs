@@ -1,6 +1,6 @@
 ﻿namespace UptimeKumaRemoteServices.Common;
 
-public interface IMonitorExecutor<TResultType>
+public interface IMonitorExecutor
 {
-    Task<TResultType> ExecuteAsync();
+    Task<bool> ExecuteAsync();
 }
