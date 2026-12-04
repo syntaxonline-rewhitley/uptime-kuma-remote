@@ -24,6 +24,20 @@ namespace UptimeKumaRemoteServices.UnitOfWork
             });
             return result;
         }
+        public async Task<MonitorDefinition> UpdateMonitoryAsync(int id, MonitorDefinition monitorDefinition)
+        {
+            var result = await _monitorRepository.UpdateAsync(id, new MonitorDefinition
+            {
+                MonitorType = monitorDefinition.MonitorType,
+                NotificationUrl = monitorDefinition.NotificationUrl
+            });
+            return result;
+        }
+        public async Task<bool> DeleteMonitorAsync(int id)
+        {
+            var result = await _monitorRepository.DeleteAsync(id);
+            return result;
+        }
 
 
 

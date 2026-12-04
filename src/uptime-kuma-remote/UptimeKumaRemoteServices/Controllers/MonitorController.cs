@@ -26,16 +26,16 @@ public class MonitorController : ControllerBase
         return Ok(result);
     }
     [HttpPut("{id}")]
-    public async Task<IActionResult> UpdateMonitorAsync(int id)
+    public async Task<IActionResult> UpdateMonitorAsync(int id, MonitorDefinition monitorDefinition)
     {
-        var result = await _monitorUnitOfWork.ExecuteMonitorCommandAsync(id);
+        var result = await _monitorUnitOfWork.UpdateMonitoryAsync(id, monitorDefinition);
         return Ok(result);
     }
 
     [HttpDelete("{id}")]
     public async Task<IActionResult> DeleteMonitorAsync(int id)
     {
-        var result = await _monitorUnitOfWork.ExecuteMonitorCommandAsync(id);
+        var result = await _monitorUnitOfWork.DeleteMonitorAsync(id);
         return Ok(result);
     }
 
