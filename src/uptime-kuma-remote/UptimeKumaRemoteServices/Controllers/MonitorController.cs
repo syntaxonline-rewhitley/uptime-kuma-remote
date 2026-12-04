@@ -1,6 +1,8 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using UptimeKumaRemoteServices.Abstractions;
 using UptimeKumaRemoteServices.Commands;
+using UptimeKumaRemoteServices.UnitOfWork;
 
 namespace UptimeKumaRemoteServices.Controllers;
 
@@ -8,20 +10,38 @@ namespace UptimeKumaRemoteServices.Controllers;
 [ApiController]
 public class MonitorController : ControllerBase
 {
-    private readonly ICommandHandler<MonitorCommand, MonitorResult> _commandHandler;
+    private readonly MonitorUnitOfWork _monitorUnitOfWork;
 
-    public MonitorController(ICommandHandler<MonitorCommand, MonitorResult> commandHandler)
+
+    public MonitorController(MonitorUnitOfWork monitorUnitOfWork)
     {
-        _commandHandler = commandHandler;
+        _monitorUnitOfWork = monitorUnitOfWork;
     }
-    [HttpPost("execute")]
-    public async Task<IActionResult> ExecuteMonitorCommandAsync(string monitorType)
+
+    [HttpPost]
+    public async Task<IActionResult> CreateMonitorAsync(string monitorType)
     {
-        var command = new MonitorCommand
-        {
-            MonitorType = monitorType
-        };
-        var result = await _commandHandler.HandleAsync(command);
+        var result = await _monitorUnitOfWork.CreateMonitorCommandAsync(monitorType);
+        return Ok(result);
+    }
+    [HttpPut("{id}")]
+    public async Task<IActionResult> UpdateMonitorAsync(int id)
+    {
+        var result = await _monitorUnitOfWork.ExecuteMonitorCommandAsync(id);
+        return Ok(result);
+    }
+
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> DeleteMonitorAsync(int id)
+    {
+        var result = await _monitorUnitOfWork.ExecuteMonitorCommandAsync(id);
+        return Ok(result);
+    }
+
+    [HttpPost("{id}/execute")]
+    public async Task<IActionResult> ExecuteMonitorCommandAsync(int id)
+    {
+        var result = await _monitorUnitOfWork.ExecuteMonitorCommandAsync(id);
         return Ok(result);
     }
 }

@@ -1,30 +1,30 @@
-﻿using UptimeKumaRemoteServices.Services;
+﻿using UptimeKumaRemoteServices.Abstractions;
+using UptimeKumaRemoteServices.Services;
 
 namespace UptimeKumaRemoteServices.Commands
 {
 
-    public class MonitorResult
+    public class CreateMonitorResult
     {
         // Define properties for the monitor result here.
         public string MonitorType { get; set; }
-        public bool Result { get; set; }
     }
 
-    public class MonitorCommand : ICommand<MonitorResult>
+    public class CreateMonitorCommand : ICommand<CreateMonitorResult>
     {
         public string MonitorType { get; set; }
     }
-    public class MonitorCommandHandler : ICommandHandler<MonitorCommand, MonitorResult>
+    public class CreateMonitorCommandHandler : ICommandHandler<CreateMonitorCommand, CreateMonitorResult>
     {
         private readonly UptimeKumaService _uptimeKumaService;
         private readonly ExecutionFactory _executionFactory;
 
-        public MonitorCommandHandler(UptimeKumaService uptimeKumaService, ExecutionFactory executionFactory)
+        public CreateMonitorCommandHandler(UptimeKumaService uptimeKumaService, ExecutionFactory executionFactory)
         {
             _uptimeKumaService = uptimeKumaService;
             _executionFactory = executionFactory;
         }
-        public async Task<MonitorResult> HandleAsync(MonitorCommand command)
+        public async Task<CreateMonitorResult> HandleAsync(CreateMonitorCommand command)
         {
             // Implement the logic to handle the monitor command using the monitor executor.
             command.MonitorType = command.MonitorType; // Example of using the monitor type in the command.
@@ -36,10 +36,9 @@ namespace UptimeKumaRemoteServices.Commands
             {
                 await _uptimeKumaService.NotifyKumaAsync(); // Notify Uptime Kuma after executing the command.
             }
-            return new MonitorResult
+            return new CreateMonitorResult
             {
                 MonitorType = command.MonitorType,
-                Result = result
             };
         }
     }
