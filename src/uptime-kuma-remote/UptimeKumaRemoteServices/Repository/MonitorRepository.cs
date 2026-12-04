@@ -39,6 +39,7 @@
 
             existing.MonitorType = monitorDefinition.MonitorType;
             existing.NotificationUrl = monitorDefinition.NotificationUrl;
+            existing.Configuration = monitorDefinition.Configuration;
             await _dbContext.SaveChangesAsync();
             return existing;
         }

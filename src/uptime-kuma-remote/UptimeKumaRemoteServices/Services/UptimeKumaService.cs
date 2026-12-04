@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.WebUtilities;
+using UptimeKumaRemoteServices.Common;
 
 namespace UptimeKumaRemoteServices.Services
 {
@@ -10,6 +11,18 @@ namespace UptimeKumaRemoteServices.Services
 
             // Implement the logic to send the push request to Uptime Kuma here.
             await Task.CompletedTask;
+        }
+
+        public static void ValidatePushUrl(string pushUrl)
+        {
+            try
+            {
+                BuildPushUri(pushUrl, true);
+            }
+            catch (Exception ex) when (ex is UriFormatException or ArgumentException)
+            {
+                throw new MonitorValidationException($"Notification URL is invalid: {ex.Message}", ex);
+            }
         }
 
         public static Uri BuildPushUri(string pushUrl, bool isUp, string? message = null, long? pingMs = null)

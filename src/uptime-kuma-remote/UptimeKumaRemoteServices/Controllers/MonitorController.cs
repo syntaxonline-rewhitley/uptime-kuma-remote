@@ -9,6 +9,7 @@ namespace UptimeKumaRemoteServices.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]
+[MonitorExceptionFilter]
 public class MonitorController : ControllerBase
 {
     private readonly MonitorUnitOfWork _monitorUnitOfWork;
@@ -50,14 +51,7 @@ public class MonitorController : ControllerBase
     [HttpPost("{id}/execute")]
     public async Task<IActionResult> ExecuteMonitorCommandAsync(int id)
     {
-        try
-        {
-            var result = await _monitorUnitOfWork.ExecuteMonitorCommandAsync(id);
-            return Ok(result);
-        }
-        catch (KeyNotFoundException)
-        {
-            return NotFound();
-        }
+        var result = await _monitorUnitOfWork.ExecuteMonitorCommandAsync(id);
+        return Ok(result);
     }
 }

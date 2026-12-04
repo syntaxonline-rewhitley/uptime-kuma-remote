@@ -1,5 +1,4 @@
 ﻿using UptimeKumaRemoteServices.Common;
-using UptimeKumaRemoteServices.MonitorExecutors;
 
 namespace UptimeKumaRemoteServices.Services;
 public class ExecutionFactory
@@ -9,9 +8,9 @@ public class ExecutionFactory
     {
         _serviceProvider = serviceProvider;
     }
-    public IMonitorExecutor<TConfigurationType> CreateExecutor<TConfigurationType>(string monitorType)
+    public IMonitorExecutor CreateExecutor(string monitorType)
     {
-        return _serviceProvider.GetKeyedService<IMonitorExecutor<TConfigurationType>>(monitorType) ?? throw new NotImplementedException($"Monitor type '{monitorType}' is not supported.");
+        return _serviceProvider.GetKeyedService<IMonitorExecutor>(monitorType) ?? throw new MonitorValidationException($"Monitor type '{monitorType}' is not supported.");
     }
 
 }

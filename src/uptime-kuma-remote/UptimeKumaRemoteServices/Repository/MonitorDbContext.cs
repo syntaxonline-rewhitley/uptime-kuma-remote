@@ -18,6 +18,7 @@ namespace UptimeKumaRemoteServices.Repository
                 monitor.Property(m => m.Id).ValueGeneratedOnAdd();
                 monitor.Property(m => m.MonitorType).IsRequired().HasMaxLength(50);
                 monitor.Property(m => m.NotificationUrl).IsRequired().HasMaxLength(2048);
+                monitor.Property(m => m.Configuration).IsRequired();
             });
         }
     }
