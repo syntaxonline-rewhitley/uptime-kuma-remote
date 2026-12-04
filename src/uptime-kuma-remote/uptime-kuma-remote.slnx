@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="UptimeKumaRemoteServices.Common/UptimeKumaRemoteServices.Common.csproj" />
+  <Project Path="UptimeKumaRemoteServices/UptimeKumaRemoteServices.csproj" />
+</Solution>

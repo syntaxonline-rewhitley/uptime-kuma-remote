@@ -1,0 +1,6 @@
+@UptimeKumaRemoteServices_HostAddress = http://localhost:5234
+
+GET {{UptimeKumaRemoteServices_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
