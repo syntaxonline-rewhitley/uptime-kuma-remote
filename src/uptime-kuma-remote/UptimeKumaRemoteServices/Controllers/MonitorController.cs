@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using UptimeKumaRemoteServices.Abstractions;
 using UptimeKumaRemoteServices.Commands;
+using UptimeKumaRemoteServices.Repository;
 using UptimeKumaRemoteServices.UnitOfWork;
 
 namespace UptimeKumaRemoteServices.Controllers;
@@ -19,9 +20,9 @@ public class MonitorController : ControllerBase
     }
 
     [HttpPost]
-    public async Task<IActionResult> CreateMonitorAsync(string monitorType)
+    public async Task<IActionResult> CreateMonitorAsync(MonitorDefinition monitorDefinition)
     {
-        var result = await _monitorUnitOfWork.CreateMonitorCommandAsync(monitorType);
+        var result = await _monitorUnitOfWork.CreateMonitorAsync(monitorDefinition);
         return Ok(result);
     }
     [HttpPut("{id}")]

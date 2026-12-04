@@ -11,11 +11,7 @@ public class ExecutionFactory
     }
     public IMonitorExecutor CreateExecutor(string monitorType)
     {
-        return monitorType switch
-        {
-            "ping" => _serviceProvider.GetKeyedService<IMonitorExecutor>("ping") ?? throw new InvalidOperationException("PingMonitorExecutor not registered."),
-            _ => throw new NotImplementedException($"Monitor type '{monitorType}' is not supported.")
-        };
+        return _serviceProvider.GetKeyedService<IMonitorExecutor>(monitorType) ?? throw new NotImplementedException($"Monitor type '{monitorType}' is not supported.");
     }
 
 }

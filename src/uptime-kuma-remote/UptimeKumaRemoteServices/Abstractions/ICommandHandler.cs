@@ -1,4 +1,4 @@
-﻿namespace UptimeKumaRemoteServices.Commands
+﻿namespace UptimeKumaRemoteServices.Abstractions
 {
     public interface ICommandHandler<TCommand, TResultType> where TCommand : ICommand<TResultType>
     {
