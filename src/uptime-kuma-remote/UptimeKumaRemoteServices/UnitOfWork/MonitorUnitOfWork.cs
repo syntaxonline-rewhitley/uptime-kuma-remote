@@ -56,6 +56,7 @@ namespace UptimeKumaRemoteServices.UnitOfWork
 
             return new MonitorDefinition
             {
+                Name = input.Name,
                 MonitorType = monitorType,
                 NotificationUrl = input.NotificationUrl,
                 Configuration = input.Configuration
