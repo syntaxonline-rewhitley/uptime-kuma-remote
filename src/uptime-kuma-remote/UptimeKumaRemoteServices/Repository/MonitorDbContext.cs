@@ -12,6 +12,7 @@ namespace UptimeKumaRemoteServices.Repository
         }
 
         public DbSet<MonitorDefinition> Monitors => Set<MonitorDefinition>();
+        public DbSet<ScheduleDefinition> Schedules => Set<ScheduleDefinition>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -33,6 +34,15 @@ namespace UptimeKumaRemoteServices.Repository
                 monitor.Property(m => m.Configuration)
                     .IsRequired()
                     .HasConversion(configurationConverter, configurationComparer);
+            });
+
+            modelBuilder.Entity<ScheduleDefinition>(schedule =>
+            {
+                schedule.HasKey(s => s.Id);
+                schedule.Property(s => s.Id).ValueGeneratedOnAdd();
+                schedule.Property(s => s.MonitorId).IsRequired();
+                schedule.Property(s => s.IntervalSeconds).IsRequired();
+                schedule.Property(s => s.Enabled).IsRequired();
             });
         }
 

@@ -19,6 +19,8 @@ builder.Services.AddOpenApi();
 builder.Services.AddDbContext<MonitorDbContext>(options => options.UseInMemoryDatabase("monitors"));
 builder.Services.AddScoped<MonitorRepository>();
 builder.Services.AddScoped<MonitorUnitOfWork>();
+builder.Services.AddScoped<ScheduleRepository>();
+builder.Services.AddScoped<ScheduleUnitOfWork>();
 builder.Services.AddScoped<ICommandHandler<ExecuteMonitorCommand, ExecuteMonitorResult>, ExecuteMonitorCommandHandler>();
 builder.Services.AddHttpClient<UptimeKumaService>();
 builder.Services.AddScoped<ExecutionFactory>();
