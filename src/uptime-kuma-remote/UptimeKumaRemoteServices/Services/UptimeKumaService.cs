@@ -5,12 +5,33 @@ namespace UptimeKumaRemoteServices.Services
 {
     public class UptimeKumaService
     {
-        public async Task NotifyKumaAsync(string pushUrl, bool isUp, string? message = null, long? pingMs = null)
+        private readonly HttpClient _httpClient;
+        private readonly ILogger<UptimeKumaService> _logger;
+
+        public UptimeKumaService(HttpClient httpClient, ILogger<UptimeKumaService> logger)
+        {
+            _httpClient = httpClient;
+            _logger = logger;
+        }
+
+        // A failed push to the central Kuma instance shouldn't fail the local check that already ran,
+        // so failures are logged rather than thrown.
+        public async Task NotifyKumaAsync(string pushUrl, bool isUp, string? message = null, long? pingMs = null, CancellationToken cancellationToken = default)
         {
             var uri = BuildPushUri(pushUrl, isUp, message, pingMs);
 
-            // Implement the logic to send the push request to Uptime Kuma here.
-            await Task.CompletedTask;
+            try
+            {
+                using var response = await _httpClient.GetAsync(uri, cancellationToken);
+                if (!response.IsSuccessStatusCode)
+                {
+                    _logger.LogWarning("Uptime Kuma push to {Uri} returned status {StatusCode}.", uri, (int)response.StatusCode);
+                }
+            }
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+            {
+                _logger.LogWarning(ex, "Failed to push monitor status to Uptime Kuma at {Uri}.", uri);
+            }
         }
 
         public static void ValidatePushUrl(string pushUrl)

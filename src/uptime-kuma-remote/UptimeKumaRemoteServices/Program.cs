@@ -20,7 +20,7 @@ builder.Services.AddDbContext<MonitorDbContext>(options => options.UseInMemoryDa
 builder.Services.AddScoped<MonitorRepository>();
 builder.Services.AddScoped<MonitorUnitOfWork>();
 builder.Services.AddScoped<ICommandHandler<ExecuteMonitorCommand, ExecuteMonitorResult>, ExecuteMonitorCommandHandler>();
-builder.Services.AddScoped<UptimeKumaService>();
+builder.Services.AddHttpClient<UptimeKumaService>();
 builder.Services.AddScoped<ExecutionFactory>();
 
 // Monitor executors are registered by key from configuration (see "MonitorExecutors" in appsettings.json)
