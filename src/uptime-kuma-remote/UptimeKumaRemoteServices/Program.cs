@@ -24,6 +24,7 @@ builder.Services.AddScoped<ScheduleUnitOfWork>();
 builder.Services.AddScoped<ICommandHandler<ExecuteMonitorCommand, ExecuteMonitorResult>, ExecuteMonitorCommandHandler>();
 builder.Services.AddHttpClient<UptimeKumaService>();
 builder.Services.AddScoped<ExecutionFactory>();
+builder.Services.AddHostedService<MonitorSchedulerBackgroundService>();
 
 // Monitor executors are registered by key from configuration (see "MonitorExecutors" in appsettings.json)
 // so adding a new monitor type doesn't require a code change here.
