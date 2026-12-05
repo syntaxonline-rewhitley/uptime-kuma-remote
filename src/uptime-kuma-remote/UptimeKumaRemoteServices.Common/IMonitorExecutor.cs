@@ -2,9 +2,9 @@
 
 public interface IMonitorExecutor
 {
-    void ValidateConfiguration(string configurationJson);
+    void ValidateConfiguration(object configuration);
 
-    Task<bool> ExecuteAsync(string configurationJson, CancellationToken cancellationToken = default);
+    Task<bool> ExecuteAsync(object configuration, CancellationToken cancellationToken = default);
 }
 
 public interface IMonitorExecutor<TConfigurationType>
