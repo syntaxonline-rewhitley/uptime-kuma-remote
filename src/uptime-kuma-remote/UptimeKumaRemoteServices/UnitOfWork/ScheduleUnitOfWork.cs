@@ -19,12 +19,12 @@ namespace UptimeKumaRemoteServices.UnitOfWork
 
         public async Task<ScheduleDefinition> CreateScheduleAsync(ScheduleDefinition scheduleDefinition)
         {
-            return await _scheduleRepository.CreateAsync(await ValidatedCopyAsync(scheduleDefinition));
+            return await _scheduleRepository.CreateAsync(ValidatedCopy(scheduleDefinition));
         }
 
         public async Task<ScheduleDefinition?> UpdateScheduleAsync(int id, ScheduleDefinition scheduleDefinition)
         {
-            return await _scheduleRepository.UpdateAsync(id, await ValidatedCopyAsync(scheduleDefinition));
+            return await _scheduleRepository.UpdateAsync(id, ValidatedCopy(scheduleDefinition));
         }
 
         public async Task<ScheduleDefinition?> GetScheduleAsync(int id)
@@ -42,8 +42,40 @@ namespace UptimeKumaRemoteServices.UnitOfWork
             return await _scheduleRepository.GetAllAsync(monitorId, enabled);
         }
 
-        // Rejects a bad interval or a MonitorId that doesn't reference an existing monitor before anything is stored.
-        private async Task<ScheduleDefinition> ValidatedCopyAsync(ScheduleDefinition input)
+        // Returns null when the schedule doesn't exist. Adding a monitor that is already in the schedule is a no-op.
+        public async Task<ScheduleMonitor?> AddMonitorToScheduleAsync(int scheduleId, int monitorId)
+        {
+            if (await _scheduleRepository.GetAsync(scheduleId) is null)
+            {
+                return null;
+            }
+
+            if (await _monitorRepository.GetAsync(monitorId) is null)
+            {
+                throw new MonitorValidationException($"MonitorId {monitorId} does not reference an existing monitor.");
+            }
+
+            return await _scheduleRepository.AddMonitorAsync(scheduleId, monitorId);
+        }
+
+        // Returns null when the schedule doesn't exist.
+        public async Task<List<MonitorDefinition>?> GetScheduleMonitorsAsync(int scheduleId)
+        {
+            if (await _scheduleRepository.GetAsync(scheduleId) is null)
+            {
+                return null;
+            }
+
+            return await _scheduleRepository.GetMonitorsAsync(scheduleId);
+        }
+
+        public async Task<bool> RemoveMonitorFromScheduleAsync(int scheduleId, int monitorId)
+        {
+            return await _scheduleRepository.RemoveMonitorAsync(scheduleId, monitorId);
+        }
+
+        // Rejects a bad interval before anything is stored.
+        private static ScheduleDefinition ValidatedCopy(ScheduleDefinition input)
         {
             if (input.IntervalSeconds < MinIntervalSeconds || input.IntervalSeconds > MaxIntervalSeconds)
             {
@@ -51,15 +83,8 @@ namespace UptimeKumaRemoteServices.UnitOfWork
                     $"IntervalSeconds must be between {MinIntervalSeconds} and {MaxIntervalSeconds}.");
             }
 
-            var monitor = await _monitorRepository.GetAsync(input.MonitorId);
-            if (monitor is null)
-            {
-                throw new MonitorValidationException($"MonitorId {input.MonitorId} does not reference an existing monitor.");
-            }
-
             return new ScheduleDefinition
             {
-                MonitorId = input.MonitorId,
                 IntervalSeconds = input.IntervalSeconds,
                 Enabled = input.Enabled
             };

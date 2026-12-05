@@ -13,6 +13,7 @@ namespace UptimeKumaRemoteServices.Repository
 
         public DbSet<MonitorDefinition> Monitors => Set<MonitorDefinition>();
         public DbSet<ScheduleDefinition> Schedules => Set<ScheduleDefinition>();
+        public DbSet<ScheduleMonitor> ScheduleMonitors => Set<ScheduleMonitor>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -40,9 +41,16 @@ namespace UptimeKumaRemoteServices.Repository
             {
                 schedule.HasKey(s => s.Id);
                 schedule.Property(s => s.Id).ValueGeneratedOnAdd();
-                schedule.Property(s => s.MonitorId).IsRequired();
                 schedule.Property(s => s.IntervalSeconds).IsRequired();
                 schedule.Property(s => s.Enabled).IsRequired();
+            });
+
+            // A schedule runs many monitors and a monitor can belong to many schedules; neither definition references the other.
+            modelBuilder.Entity<ScheduleMonitor>(link =>
+            {
+                link.HasKey(l => new { l.ScheduleId, l.MonitorId });
+                link.HasOne<ScheduleDefinition>().WithMany().HasForeignKey(l => l.ScheduleId).OnDelete(DeleteBehavior.Cascade);
+                link.HasOne<MonitorDefinition>().WithMany().HasForeignKey(l => l.MonitorId).OnDelete(DeleteBehavior.Cascade);
             });
         }
 

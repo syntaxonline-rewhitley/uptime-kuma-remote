@@ -1,4 +1,6 @@
-﻿namespace UptimeKumaRemoteServices.Repository
+﻿using Microsoft.EntityFrameworkCore;
+
+namespace UptimeKumaRemoteServices.Repository
 {
     public class MonitorDefinition
     {
@@ -54,6 +56,7 @@
                 return false;
             }
 
+            _dbContext.ScheduleMonitors.RemoveRange(await _dbContext.ScheduleMonitors.Where(l => l.MonitorId == monitorId).ToListAsync());
             _dbContext.Monitors.Remove(existing);
             await _dbContext.SaveChangesAsync();
             return true;

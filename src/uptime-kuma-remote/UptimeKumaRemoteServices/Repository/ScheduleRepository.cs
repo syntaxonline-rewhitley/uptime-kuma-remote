@@ -9,6 +9,12 @@ namespace UptimeKumaRemoteServices.Repository
         public bool Enabled { get; set; } = true;
     }
 
+    public class ScheduleMonitor
+    {
+        public int ScheduleId { get; set; }
+        public int MonitorId { get; set; }
+    }
+
     public class ScheduleRepository
     {
         private readonly MonitorDbContext _dbContext;
@@ -38,7 +44,6 @@ namespace UptimeKumaRemoteServices.Repository
                 return null;
             }
 
-            existing.MonitorId = scheduleDefinition.MonitorId;
             existing.IntervalSeconds = scheduleDefinition.IntervalSeconds;
             existing.Enabled = scheduleDefinition.Enabled;
             await _dbContext.SaveChangesAsync();
@@ -53,18 +58,20 @@ namespace UptimeKumaRemoteServices.Repository
                 return false;
             }
 
+            _dbContext.ScheduleMonitors.RemoveRange(await _dbContext.ScheduleMonitors.Where(l => l.ScheduleId == scheduleId).ToListAsync());
             _dbContext.Schedules.Remove(existing);
             await _dbContext.SaveChangesAsync();
             return true;
         }
 
         // Lets the future background service enumerate schedules (e.g. all enabled ones) instead of only fetching by id.
+        // monitorId filters to the schedules that contain that monitor.
         public async Task<List<ScheduleDefinition>> GetAllAsync(int? monitorId = null, bool? enabled = null)
         {
             IQueryable<ScheduleDefinition> query = _dbContext.Schedules;
             if (monitorId.HasValue)
             {
-                query = query.Where(s => s.MonitorId == monitorId.Value);
+                query = query.Where(s => _dbContext.ScheduleMonitors.Any(l => l.ScheduleId == s.Id && l.MonitorId == monitorId.Value));
             }
 
             if (enabled.HasValue)
@@ -72,7 +79,43 @@ namespace UptimeKumaRemoteServices.Repository
                 query = query.Where(s => s.Enabled == enabled.Value);
             }
 
-            return await query.ToListAsync();
+            return await query.OrderBy(s => s.Id).ToListAsync();
+        }
+
+        public async Task<List<MonitorDefinition>> GetMonitorsAsync(int scheduleId)
+        {
+            return await (from link in _dbContext.ScheduleMonitors
+                          where link.ScheduleId == scheduleId
+                          join monitor in _dbContext.Monitors on link.MonitorId equals monitor.Id
+                          orderby monitor.Id
+                          select monitor).ToListAsync();
+        }
+
+        public async Task<ScheduleMonitor> AddMonitorAsync(int scheduleId, int monitorId)
+        {
+            var existing = await _dbContext.ScheduleMonitors.FindAsync(scheduleId, monitorId);
+            if (existing is not null)
+            {
+                return existing;
+            }
+
+            var link = new ScheduleMonitor { ScheduleId = scheduleId, MonitorId = monitorId };
+            _dbContext.ScheduleMonitors.Add(link);
+            await _dbContext.SaveChangesAsync();
+            return link;
+        }
+
+        public async Task<bool> RemoveMonitorAsync(int scheduleId, int monitorId)
+        {
+            var existing = await _dbContext.ScheduleMonitors.FindAsync(scheduleId, monitorId);
+            if (existing is null)
+            {
+                return false;
+            }
+
+            _dbContext.ScheduleMonitors.Remove(existing);
+            await _dbContext.SaveChangesAsync();
+            return true;
         }
     }
 }

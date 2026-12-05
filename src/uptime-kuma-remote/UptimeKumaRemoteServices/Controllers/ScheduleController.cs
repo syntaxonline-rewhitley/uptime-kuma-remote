@@ -38,6 +38,20 @@ public class ScheduleController : ControllerBase
         return result is null ? NotFound() : Ok(result);
     }
 
+    [HttpGet("{scheduleid}/monitors")]
+    public async Task<IActionResult> GetScheduleMonitorsAsync(int scheduleid)
+    {
+        var result = await _scheduleUnitOfWork.GetScheduleMonitorsAsync(scheduleid);
+        return result is null ? NotFound() : Ok(result);
+    }
+
+    [HttpDelete("{scheduleid}/monitors/{monitorId}")]
+    public async Task<IActionResult> RemoveMonitorFromScheduleAsync(int scheduleid, int monitorId)
+    {
+        var removed = await _scheduleUnitOfWork.RemoveMonitorFromScheduleAsync(scheduleid, monitorId);
+        return removed ? NoContent() : NotFound();
+    }
+
 
     [HttpGet("{id}", Name = "GetSchedule")]
     public async Task<IActionResult> GetScheduleAsync(int id)
