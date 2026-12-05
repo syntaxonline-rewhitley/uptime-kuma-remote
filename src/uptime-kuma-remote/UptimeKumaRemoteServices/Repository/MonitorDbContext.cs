@@ -37,12 +37,24 @@ namespace UptimeKumaRemoteServices.Repository
                     .HasConversion(configurationConverter, configurationComparer);
             });
 
+            // AllowedDaysOfWeek is a free-form list in the model and a comma-separated string in the store,
+            // mirroring the Configuration conversion above.
+            var daysOfWeekConverter = new ValueConverter<List<DayOfWeek>?, string?>(
+                value => value == null ? null : string.Join(',', value),
+                text => string.IsNullOrEmpty(text) ? null : text.Split(',').Select(Enum.Parse<DayOfWeek>).ToList());
+            var daysOfWeekComparer = new ValueComparer<List<DayOfWeek>?>(
+                (left, right) => (left ?? new List<DayOfWeek>()).OrderBy(d => d).SequenceEqual((right ?? new List<DayOfWeek>()).OrderBy(d => d)),
+                value => value == null ? 0 : value.Aggregate(0, (hash, d) => hash ^ d.GetHashCode()),
+                value => value == null ? null : value.ToList());
+
             modelBuilder.Entity<ScheduleDefinition>(schedule =>
             {
                 schedule.HasKey(s => s.Id);
                 schedule.Property(s => s.Id).ValueGeneratedOnAdd();
-                schedule.Property(s => s.IntervalSeconds).IsRequired();
+                schedule.Property(s => s.ScheduleType).IsRequired().HasMaxLength(20);
+                schedule.Property(s => s.CronExpression).HasMaxLength(200);
                 schedule.Property(s => s.Enabled).IsRequired();
+                schedule.Property(s => s.AllowedDaysOfWeek).HasConversion(daysOfWeekConverter, daysOfWeekComparer);
             });
 
             // A schedule runs many monitors and a monitor can belong to many schedules; neither definition references the other.

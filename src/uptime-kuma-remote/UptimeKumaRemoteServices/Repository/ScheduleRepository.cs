@@ -5,8 +5,20 @@ namespace UptimeKumaRemoteServices.Repository
     public class ScheduleDefinition
     {
         public int Id { get; set; }
-        public required int IntervalSeconds { get; set; }
+
+        // "interval" or "cron", normalized lowercase. Exactly one of IntervalSeconds/CronExpression
+        // is populated depending on this value (enforced by ScheduleUnitOfWork, not here).
+        public required string ScheduleType { get; set; }
+        public int? IntervalSeconds { get; set; }
+        public string? CronExpression { get; set; }
         public bool Enabled { get; set; } = true;
+
+        // Optional allowed-time-window constraint, layered on top of whichever trigger (interval/cron)
+        // fires the schedule. Null AllowedDaysOfWeek means every day is allowed; null AllowedTimeStart/End
+        // means every time of day is allowed. Both time fields are set together or not at all.
+        public List<DayOfWeek>? AllowedDaysOfWeek { get; set; }
+        public TimeOnly? AllowedTimeStart { get; set; }
+        public TimeOnly? AllowedTimeEnd { get; set; }
     }
 
     public class ScheduleMonitor
@@ -44,8 +56,13 @@ namespace UptimeKumaRemoteServices.Repository
                 return null;
             }
 
+            existing.ScheduleType = scheduleDefinition.ScheduleType;
             existing.IntervalSeconds = scheduleDefinition.IntervalSeconds;
+            existing.CronExpression = scheduleDefinition.CronExpression;
             existing.Enabled = scheduleDefinition.Enabled;
+            existing.AllowedDaysOfWeek = scheduleDefinition.AllowedDaysOfWeek;
+            existing.AllowedTimeStart = scheduleDefinition.AllowedTimeStart;
+            existing.AllowedTimeEnd = scheduleDefinition.AllowedTimeEnd;
             await _dbContext.SaveChangesAsync();
             return existing;
         }

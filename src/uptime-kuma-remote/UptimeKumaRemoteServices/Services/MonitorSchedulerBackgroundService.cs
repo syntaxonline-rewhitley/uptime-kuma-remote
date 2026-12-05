@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using UptimeKumaRemoteServices.Repository;
 using UptimeKumaRemoteServices.UnitOfWork;
+using CronExpression = Cronos.CronExpression;
 
 namespace UptimeKumaRemoteServices.Services;
 
@@ -62,15 +63,25 @@ public class MonitorSchedulerBackgroundService : BackgroundService
 
         foreach (var schedule in await scheduleUnitOfWork.GetSchedulesAsync(monitorId: null, enabled: true))
         {
-            var isDue = !_lastRunAt.TryGetValue(schedule.Id, out var lastRun)
-                || now - lastRun >= TimeSpan.FromSeconds(schedule.IntervalSeconds);
+            var hasLastRun = _lastRunAt.TryGetValue(schedule.Id, out var lastRunValue);
+            DateTimeOffset? lastRun = hasLastRun ? lastRunValue : null;
 
-            if (isDue)
+            if (!IsDue(schedule, now, lastRun))
             {
-                // Mark as run now, before executing, so a slow run doesn't get re-triggered on the next tick.
-                _lastRunAt[schedule.Id] = now;
-                dueSchedules.Add(schedule);
+                continue;
             }
+
+            // Mark as run now, before executing, so a slow run (or a run skipped below for being
+            // outside the allowed window) doesn't get re-triggered — or burst-fire a backlog — on the next tick.
+            _lastRunAt[schedule.Id] = now;
+
+            if (!IsWithinAllowedWindow(schedule, now))
+            {
+                _logger.LogDebug("Schedule {ScheduleId} is due but outside its allowed window; skipping this occurrence.", schedule.Id);
+                continue;
+            }
+
+            dueSchedules.Add(schedule);
         }
 
         foreach (var schedule in dueSchedules)
@@ -91,5 +102,48 @@ public class MonitorSchedulerBackgroundService : BackgroundService
                 }
             }
         }
+    }
+
+    private bool IsDue(ScheduleDefinition schedule, DateTimeOffset now, DateTimeOffset? lastRun)
+    {
+        return schedule.ScheduleType switch
+        {
+            "interval" => lastRun is null || now - lastRun.Value >= TimeSpan.FromSeconds(schedule.IntervalSeconds!.Value),
+            "cron" => IsCronDue(schedule.CronExpression!, now, lastRun),
+            _ => false // unknown type; ScheduleUnitOfWork validates on write, so this shouldn't happen
+        };
+    }
+
+    // Looks for a cron occurrence in (lastRun, now]. On the first poll after startup (no lastRun yet),
+    // only looks back one polling interval, rather than firing every historical occurrence at once.
+    private bool IsCronDue(string cronExpressionText, DateTimeOffset now, DateTimeOffset? lastRun)
+    {
+        var cron = CronExpression.Parse(cronExpressionText);
+        var from = (lastRun ?? now - _pollingInterval).UtcDateTime;
+        var next = cron.GetNextOccurrence(from, inclusive: false);
+        return next is not null && next.Value <= now.UtcDateTime;
+    }
+
+    // Applies the optional allowed-day/allowed-time-of-day constraint on top of whatever trigger fired the schedule.
+    private static bool IsWithinAllowedWindow(ScheduleDefinition schedule, DateTimeOffset now)
+    {
+        if (schedule.AllowedDaysOfWeek is { Count: > 0 } days && !days.Contains(now.DayOfWeek))
+        {
+            return false;
+        }
+
+        if (schedule.AllowedTimeStart is { } start && schedule.AllowedTimeEnd is { } end)
+        {
+            var timeOfDay = TimeOnly.FromDateTime(now.UtcDateTime);
+            var withinRange = start <= end
+                ? timeOfDay >= start && timeOfDay < end
+                : timeOfDay >= start || timeOfDay < end; // overnight window wraps past midnight
+            if (!withinRange)
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 }
