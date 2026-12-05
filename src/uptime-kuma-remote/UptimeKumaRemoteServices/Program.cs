@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Scalar.AspNetCore;
 using UptimeKumaRemoteServices.Abstractions;
 using UptimeKumaRemoteServices.Commands;
 using UptimeKumaRemoteServices.Common;
@@ -49,6 +50,7 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+    app.MapScalarApiReference();
 }
 
 app.UseHttpsRedirection();
