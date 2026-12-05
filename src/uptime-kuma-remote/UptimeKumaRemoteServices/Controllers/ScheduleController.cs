@@ -30,6 +30,15 @@ public class ScheduleController : ControllerBase
         return CreatedAtRoute("GetSchedule", new { id = result.Id }, result);
     }
 
+
+    [HttpPost("{scheduleid}/monitors")]
+    public async Task<IActionResult> AddMonitorToScheduleAsync(int scheduleid, int monitorId)
+    {
+        var result = await _scheduleUnitOfWork.AddMonitorToScheduleAsync(scheduleid, monitorId);
+        return result is null ? NotFound() : Ok(result);
+    }
+
+
     [HttpGet("{id}", Name = "GetSchedule")]
     public async Task<IActionResult> GetScheduleAsync(int id)
     {

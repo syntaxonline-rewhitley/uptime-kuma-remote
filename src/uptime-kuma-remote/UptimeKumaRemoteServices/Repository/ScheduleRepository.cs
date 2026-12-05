@@ -5,7 +5,6 @@ namespace UptimeKumaRemoteServices.Repository
     public class ScheduleDefinition
     {
         public int Id { get; set; }
-        public required int MonitorId { get; set; }
         public required int IntervalSeconds { get; set; }
         public bool Enabled { get; set; } = true;
     }
