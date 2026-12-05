@@ -3,6 +3,7 @@
     public class MonitorDefinition
     {
         public int Id { get; set; }
+        public required string Name { get; set; }
         public required string MonitorType { get; set; }
         public required string NotificationUrl { get; set; }
         public required object Configuration { get; set; }
@@ -37,6 +38,7 @@
                 return null;
             }
 
+            existing.Name = monitorDefinition.Name;
             existing.MonitorType = monitorDefinition.MonitorType;
             existing.NotificationUrl = monitorDefinition.NotificationUrl;
             existing.Configuration = monitorDefinition.Configuration;
