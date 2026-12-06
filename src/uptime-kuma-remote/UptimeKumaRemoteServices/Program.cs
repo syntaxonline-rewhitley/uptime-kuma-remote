@@ -16,6 +16,20 @@ builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
+// Browser clients (e.g. the UI) are only allowed from origins listed in "Cors:AllowedOrigins";
+// with none configured, the policy allows nothing, which is the safe default.
+var corsAllowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("ConfiguredOrigins", policy =>
+    {
+        if (corsAllowedOrigins.Length > 0)
+        {
+            policy.WithOrigins(corsAllowedOrigins).AllowAnyHeader().AllowAnyMethod();
+        }
+    });
+});
+
 var connectionString = builder.Configuration.GetConnectionString("MonitorDb")
     ?? throw new InvalidOperationException("ConnectionStrings:MonitorDb must be configured.");
 builder.Services.AddDbContext<MonitorDbContext>(options => options.UseNpgsql(connectionString));
@@ -63,6 +77,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.UseCors("ConfiguredOrigins");
 
 app.UseAuthorization();
 
