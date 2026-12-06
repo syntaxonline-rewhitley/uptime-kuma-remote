@@ -16,8 +16,9 @@ builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
-// Data is lost on restart; swap UseInMemoryDatabase for a durable provider (e.g. UseSqlite) to persist monitors.
-builder.Services.AddDbContext<MonitorDbContext>(options => options.UseInMemoryDatabase("monitors"));
+var connectionString = builder.Configuration.GetConnectionString("MonitorDb")
+    ?? throw new InvalidOperationException("ConnectionStrings:MonitorDb must be configured.");
+builder.Services.AddDbContext<MonitorDbContext>(options => options.UseNpgsql(connectionString));
 builder.Services.AddScoped<MonitorRepository>();
 builder.Services.AddScoped<MonitorUnitOfWork>();
 builder.Services.AddScoped<ScheduleRepository>();
@@ -45,6 +46,14 @@ foreach (var executorConfig in builder.Configuration.GetSection("MonitorExecutor
 }
 
 var app = builder.Build();
+
+// EF.IsDesignTime is true while running `dotnet ef` tooling (e.g. `migrations add`), which builds
+// this same Program.cs up to app.Run() but shouldn't connect to a real database.
+if (!EF.IsDesignTime)
+{
+    using var migrationScope = app.Services.CreateScope();
+    migrationScope.ServiceProvider.GetRequiredService<MonitorDbContext>().Database.Migrate();
+}
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
