@@ -1,0 +1,17 @@
+import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vite'
+
+// https://vite.dev/config/
+export default defineConfig({
+  plugins: [react()],
+  server: {
+    // Forwards API calls to the backend during `npm run dev` so the SPA
+    // can call same-origin paths (see src/api/client.ts) without CORS.
+    proxy: {
+      '/api': {
+        target: 'http://localhost:5234',
+        changeOrigin: true,
+      },
+    },
+  },
+})
