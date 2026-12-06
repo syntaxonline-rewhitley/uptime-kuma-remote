@@ -1,0 +1,6 @@
+services:
+  uptimekumaremoteservices:
+    image: ${DOCKER_REGISTRY-}uptimekumaremoteservices
+    build:
+      context: .
+      dockerfile: UptimeKumaRemoteServices/Dockerfile

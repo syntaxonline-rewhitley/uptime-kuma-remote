@@ -1,4 +1,7 @@
 <Solution>
+  <Project Path="docker-compose.dcproj">
+    <Build />
+  </Project>
   <Project Path="UptimeKumaRemoteServices.Common/UptimeKumaRemoteServices.Common.csproj" />
   <Project Path="UptimeKumaRemoteServices/UptimeKumaRemoteServices.csproj" />
 </Solution>
