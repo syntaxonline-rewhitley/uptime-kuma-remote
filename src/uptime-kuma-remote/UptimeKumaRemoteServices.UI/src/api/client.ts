@@ -11,3 +11,18 @@ export async function apiGet<T>(path: string): Promise<T> {
 
   return response.json() as Promise<T>
 }
+
+export async function apiPost<T>(path: string, body: unknown): Promise<T> {
+  const response = await fetch(`${BASE_URL}${path}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  })
+
+  if (!response.ok) {
+    const detail = await response.text().catch(() => '')
+    throw new Error(`POST ${path} failed: ${response.status} ${response.statusText}${detail ? ` — ${detail}` : ''}`)
+  }
+
+  return response.json() as Promise<T>
+}

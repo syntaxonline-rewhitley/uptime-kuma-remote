@@ -31,6 +31,11 @@ namespace UptimeKumaRemoteServices.UnitOfWork
         {
             return await _monitorRepository.GetAsync(id);
         }
+
+        public async Task<List<MonitorDefinition>> GetMonitorsAsync()
+        {
+            return await _monitorRepository.GetAllAsync();
+        }
         public async Task<bool> DeleteMonitorAsync(int id)
         {
             var result = await _monitorRepository.DeleteAsync(id);

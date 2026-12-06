@@ -7,6 +7,15 @@ export interface MonitorDefinition {
   configuration: unknown
 }
 
+export type CreateMonitorInput = Omit<MonitorDefinition, 'id'>
+
+// Mirrors UptimeKumaRemoteServices.MonitorExecutors.PingMonitorConfiguration,
+// the only monitor type the API currently executes.
+export interface PingMonitorConfiguration {
+  host: string
+  timeoutMs: number
+}
+
 // Mirrors UptimeKumaRemoteServices.Repository.ScheduleDefinition.
 // AllowedDaysOfWeek comes over the wire as System.DayOfWeek's numeric
 // value (0 = Sunday .. 6 = Saturday) since the API uses the default
@@ -21,3 +30,5 @@ export interface ScheduleDefinition {
   allowedTimeStart: string | null
   allowedTimeEnd: string | null
 }
+
+export type CreateScheduleInput = Omit<ScheduleDefinition, 'id'>

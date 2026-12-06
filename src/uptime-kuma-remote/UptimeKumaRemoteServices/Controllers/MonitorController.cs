@@ -27,6 +27,13 @@ public class MonitorController : ControllerBase
         return CreatedAtRoute("GetMonitor", new { id = result.Id }, result);
     }
 
+    [HttpGet]
+    public async Task<IActionResult> GetMonitorsAsync()
+    {
+        var result = await _monitorUnitOfWork.GetMonitorsAsync();
+        return Ok(result);
+    }
+
     [HttpGet("{id}", Name = "GetMonitor")]
     public async Task<IActionResult> GetMonitorAsync(int id)
     {

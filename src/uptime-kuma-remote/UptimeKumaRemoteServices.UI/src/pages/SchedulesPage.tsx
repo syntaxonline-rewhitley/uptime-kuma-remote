@@ -1,34 +1,22 @@
-import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { getSchedules } from '../api/schedules'
-import type { ScheduleDefinition } from '../api/types'
+import { useAsync } from '../hooks/useAsync'
 
 export function SchedulesPage() {
-  const [schedules, setSchedules] = useState<ScheduleDefinition[] | null>(null)
-  const [error, setError] = useState<string | null>(null)
-
-  useEffect(() => {
-    let cancelled = false
-
-    getSchedules()
-      .then((result) => {
-        if (!cancelled) setSchedules(result)
-      })
-      .catch((err: unknown) => {
-        if (!cancelled) setError(err instanceof Error ? err.message : String(err))
-      })
-
-    return () => {
-      cancelled = true
-    }
-  }, [])
+  const schedules = useAsync(getSchedules, [])
 
   return (
     <section>
-      <h2>Schedules</h2>
-      {error && <p role="alert">Failed to load schedules: {error}</p>}
-      {!error && !schedules && <p>Loading schedules…</p>}
-      {!error && schedules && schedules.length === 0 && <p>No schedules yet.</p>}
-      {!error && schedules && schedules.length > 0 && (
+      <div className="section-header">
+        <h2>Schedules</h2>
+        <Link className="button-link" to="/schedules/new">
+          New Schedule
+        </Link>
+      </div>
+      {schedules.status === 'error' && <p role="alert">Failed to load schedules: {schedules.error}</p>}
+      {schedules.status === 'loading' && <p>Loading schedules…</p>}
+      {schedules.status === 'success' && schedules.data.length === 0 && <p>No schedules yet.</p>}
+      {schedules.status === 'success' && schedules.data.length > 0 && (
         <table>
           <thead>
             <tr>
@@ -39,9 +27,11 @@ export function SchedulesPage() {
             </tr>
           </thead>
           <tbody>
-            {schedules.map((schedule) => (
+            {schedules.data.map((schedule) => (
               <tr key={schedule.id}>
-                <td>{schedule.id}</td>
+                <td>
+                  <Link to={`/schedules/${schedule.id}`}>{schedule.id}</Link>
+                </td>
                 <td>{schedule.scheduleType}</td>
                 <td>
                   {schedule.scheduleType === 'cron'

@@ -32,6 +32,11 @@ namespace UptimeKumaRemoteServices.Repository
             return await _dbContext.Monitors.FindAsync(monitorId);
         }
 
+        public async Task<List<MonitorDefinition>> GetAllAsync()
+        {
+            return await _dbContext.Monitors.OrderBy(m => m.Id).ToListAsync();
+        }
+
         public async Task<MonitorDefinition?> UpdateAsync(int monitorId, MonitorDefinition monitorDefinition)
         {
             var existing = await _dbContext.Monitors.FindAsync(monitorId);
