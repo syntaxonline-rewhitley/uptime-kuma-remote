@@ -1,3 +1,4 @@
+using System.Reflection;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 using UptimeKumaRemoteServices.Abstractions;
@@ -68,14 +69,19 @@ builder.Services.AddSingleton(sp => new RabbitMqListener<MonitorExecutionMessage
 builder.Services.AddHostedService<DashboardBroadcastService>();
 
 // Monitor executors are registered by key from configuration (see "MonitorExecutors" in appsettings.json)
-// so adding a new monitor type doesn't require a code change here.
+// so adding a new monitor type doesn't require a code change here. Each entry names both the type
+// and the assembly it lives in, so third-party applications can extend this with their own
+// executor libraries (dropped alongside this app's binaries) without needing a project reference.
 foreach (var executorConfig in builder.Configuration.GetSection("MonitorExecutors").GetChildren())
 {
     var key = executorConfig.Key;
-    var typeName = executorConfig.Value
-        ?? throw new InvalidOperationException($"MonitorExecutors:{key} must specify an executor type name.");
+    var typeName = executorConfig["Type"]
+        ?? throw new InvalidOperationException($"MonitorExecutors:{key}:Type must be configured.");
+    var assemblyName = executorConfig["Assembly"]
+        ?? throw new InvalidOperationException($"MonitorExecutors:{key}:Assembly must be configured.");
 
-    var executorType = Type.GetType(typeName, throwOnError: true)!;
+    var assembly = Assembly.Load(assemblyName);
+    var executorType = assembly.GetType(typeName, throwOnError: true)!;
     if (!typeof(IMonitorExecutor).IsAssignableFrom(executorType))
     {
         throw new InvalidOperationException($"MonitorExecutors:{key} type '{typeName}' does not implement {nameof(IMonitorExecutor)}.");
