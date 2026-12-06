@@ -16,9 +16,9 @@ namespace UptimeKumaRemoteServices.UnitOfWork
 
         private readonly ScheduleRepository _scheduleRepository;
         private readonly MonitorRepository _monitorRepository;
-        private readonly ScheduleChangePublisher _changePublisher;
+        private readonly RabbitMqPublisher<ScheduleChangeMessage> _changePublisher;
 
-        public ScheduleUnitOfWork(ScheduleRepository scheduleRepository, MonitorRepository monitorRepository, ScheduleChangePublisher changePublisher)
+        public ScheduleUnitOfWork(ScheduleRepository scheduleRepository, MonitorRepository monitorRepository, RabbitMqPublisher<ScheduleChangeMessage> changePublisher)
         {
             _scheduleRepository = scheduleRepository;
             _monitorRepository = monitorRepository;
@@ -28,7 +28,7 @@ namespace UptimeKumaRemoteServices.UnitOfWork
         public async Task<ScheduleDefinition> CreateScheduleAsync(ScheduleDefinition scheduleDefinition)
         {
             var result = await _scheduleRepository.CreateAsync(ValidatedCopy(scheduleDefinition));
-            _changePublisher.Publish(result.Id, ScheduleChangeType.Created);
+            _changePublisher.Publish(new ScheduleChangeMessage(result.Id, ScheduleChangeType.Created));
             return result;
         }
 
@@ -37,7 +37,7 @@ namespace UptimeKumaRemoteServices.UnitOfWork
             var result = await _scheduleRepository.UpdateAsync(id, ValidatedCopy(scheduleDefinition));
             if (result is not null)
             {
-                _changePublisher.Publish(id, ScheduleChangeType.Updated);
+                _changePublisher.Publish(new ScheduleChangeMessage(id, ScheduleChangeType.Updated));
             }
 
             return result;
@@ -53,7 +53,7 @@ namespace UptimeKumaRemoteServices.UnitOfWork
             var deleted = await _scheduleRepository.DeleteAsync(id);
             if (deleted)
             {
-                _changePublisher.Publish(id, ScheduleChangeType.Deleted);
+                _changePublisher.Publish(new ScheduleChangeMessage(id, ScheduleChangeType.Deleted));
             }
 
             return deleted;
@@ -78,7 +78,7 @@ namespace UptimeKumaRemoteServices.UnitOfWork
             }
 
             var result = await _scheduleRepository.AddMonitorAsync(scheduleId, monitorId);
-            _changePublisher.Publish(scheduleId, ScheduleChangeType.MonitorsChanged);
+            _changePublisher.Publish(new ScheduleChangeMessage(scheduleId, ScheduleChangeType.MonitorsChanged));
             return result;
         }
 
@@ -98,7 +98,7 @@ namespace UptimeKumaRemoteServices.UnitOfWork
             var removed = await _scheduleRepository.RemoveMonitorAsync(scheduleId, monitorId);
             if (removed)
             {
-                _changePublisher.Publish(scheduleId, ScheduleChangeType.MonitorsChanged);
+                _changePublisher.Publish(new ScheduleChangeMessage(scheduleId, ScheduleChangeType.MonitorsChanged));
             }
 
             return removed;

@@ -39,3 +39,19 @@ export interface ScheduleMonitorLink {
   scheduleId: number
   monitorId: number
 }
+
+// Mirrors UptimeKumaRemoteServices.Messaging.ScheduleChangeMessage, pushed over the dashboard's
+// SignalR hub ("ScheduleChanged") whenever ScheduleUnitOfWork writes a change.
+export interface ScheduleChangeEvent {
+  scheduleId: number
+  changeType: 'created' | 'updated' | 'deleted' | 'monitors-changed' | string
+}
+
+// Mirrors UptimeKumaRemoteServices.Messaging.MonitorExecutionMessage, pushed over the dashboard's
+// SignalR hub ("MonitorExecuted") after every monitor run (manual or scheduled).
+export interface MonitorExecutionEvent {
+  monitorId: number
+  monitorName: string
+  result: boolean
+  occurredAt: string
+}

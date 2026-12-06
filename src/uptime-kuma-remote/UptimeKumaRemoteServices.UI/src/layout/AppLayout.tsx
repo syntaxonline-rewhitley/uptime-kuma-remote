@@ -6,6 +6,7 @@ export function AppLayout() {
       <header className="app-header">
         <h1>Uptime Kuma Remote</h1>
         <nav>
+          <NavLink to="/dashboard">Dashboard</NavLink>
           <NavLink to="/monitors">Monitors</NavLink>
           <NavLink to="/schedules">Schedules</NavLink>
         </nav>

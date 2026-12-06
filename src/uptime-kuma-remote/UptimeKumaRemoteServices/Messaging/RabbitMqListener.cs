@@ -5,48 +5,54 @@ using RabbitMQ.Client.Events;
 
 namespace UptimeKumaRemoteServices.Messaging
 {
-    // Consumes the "schedule-changes" queue so MonitorSchedulerBackgroundService can react
-    // immediately. RabbitMQ is optional: if the broker can't be reached, StartAsync logs a
-    // warning and returns rather than throwing, so the scheduler keeps running in polling-only
-    // mode (polling alone is already correct, just up to one interval slower to notice a change).
-    public class ScheduleChangeListener : IAsyncDisposable
+    // Consumes a single RabbitMQ queue carrying messages of type TMessage. RabbitMQ is optional:
+    // if the broker can't be reached, StartAsync logs a warning and returns rather than throwing.
+    // StartAsync is idempotent so multiple hosted services can safely share one listener instance
+    // and each call it on their own startup without racing to open a second connection.
+    public class RabbitMqListener<TMessage> : IAsyncDisposable
     {
         private readonly ConnectionFactory _connectionFactory;
-        private readonly ILogger<ScheduleChangeListener> _logger;
+        private readonly string _queueName;
+        private readonly ILogger<RabbitMqListener<TMessage>> _logger;
+        private readonly SemaphoreSlim _startLock = new(1, 1);
         private IConnection? _connection;
         private IChannel? _channel;
 
-        public event Action<ScheduleChangeMessage>? MessageReceived;
+        public event Action<TMessage>? MessageReceived;
 
-        public ScheduleChangeListener(IConfiguration configuration, ILogger<ScheduleChangeListener> logger)
+        public RabbitMqListener(IConfiguration configuration, string queueName, ILogger<RabbitMqListener<TMessage>> logger)
         {
+            _queueName = queueName;
             _logger = logger;
-            _connectionFactory = new ConnectionFactory
-            {
-                HostName = configuration.GetValue("RabbitMq:Host", "localhost")!,
-                Port = configuration.GetValue("RabbitMq:Port", 5672),
-                UserName = configuration.GetValue("RabbitMq:Username", "guest")!,
-                Password = configuration.GetValue("RabbitMq:Password", "guest")!,
-                RequestedConnectionTimeout = TimeSpan.FromSeconds(2),
-            };
+            _connectionFactory = RabbitMqConnectionFactory.Create(configuration);
         }
 
         public async Task StartAsync(CancellationToken cancellationToken)
         {
+            await _startLock.WaitAsync(cancellationToken);
             try
             {
+                if (_channel is not null)
+                {
+                    return;
+                }
+
                 _connection = await _connectionFactory.CreateConnectionAsync(cancellationToken);
                 _channel = await _connection.CreateChannelAsync(cancellationToken: cancellationToken);
                 await _channel.QueueDeclareAsync(
-                    ScheduleChangePublisher.QueueName, durable: true, exclusive: false, autoDelete: false, cancellationToken: cancellationToken);
+                    _queueName, durable: true, exclusive: false, autoDelete: false, cancellationToken: cancellationToken);
 
                 var consumer = new AsyncEventingBasicConsumer(_channel);
                 consumer.ReceivedAsync += OnMessageReceivedAsync;
-                await _channel.BasicConsumeAsync(ScheduleChangePublisher.QueueName, autoAck: true, consumer, cancellationToken);
+                await _channel.BasicConsumeAsync(_queueName, autoAck: true, consumer, cancellationToken);
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Could not connect to RabbitMQ; schedule changes will only be picked up by polling.");
+                _logger.LogWarning(ex, "Could not connect to RabbitMQ queue {QueueName}; messages will not be received.", _queueName);
+            }
+            finally
+            {
+                _startLock.Release();
             }
         }
 
@@ -55,7 +61,7 @@ namespace UptimeKumaRemoteServices.Messaging
             try
             {
                 var json = Encoding.UTF8.GetString(eventArgs.Body.ToArray());
-                var message = JsonSerializer.Deserialize<ScheduleChangeMessage>(json);
+                var message = JsonSerializer.Deserialize<TMessage>(json);
                 if (message is not null)
                 {
                     MessageReceived?.Invoke(message);
@@ -63,7 +69,7 @@ namespace UptimeKumaRemoteServices.Messaging
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to handle a schedule-changes message.");
+                _logger.LogWarning(ex, "Failed to handle a message from RabbitMQ queue {QueueName}.", _queueName);
             }
 
             return Task.CompletedTask;

@@ -17,7 +17,7 @@ namespace UptimeKumaRemoteServices.Services;
 public class MonitorSchedulerBackgroundService : BackgroundService
 {
     private readonly IServiceScopeFactory _scopeFactory;
-    private readonly ScheduleChangeListener _changeListener;
+    private readonly RabbitMqListener<ScheduleChangeMessage> _changeListener;
     private readonly ILogger<MonitorSchedulerBackgroundService> _logger;
     private readonly TimeSpan _pollingInterval;
     private readonly ConcurrentDictionary<int, DateTimeOffset> _lastRunAt = new();
@@ -25,7 +25,7 @@ public class MonitorSchedulerBackgroundService : BackgroundService
 
     public MonitorSchedulerBackgroundService(
         IServiceScopeFactory scopeFactory,
-        ScheduleChangeListener changeListener,
+        RabbitMqListener<ScheduleChangeMessage> changeListener,
         IConfiguration configuration,
         ILogger<MonitorSchedulerBackgroundService> logger)
     {
