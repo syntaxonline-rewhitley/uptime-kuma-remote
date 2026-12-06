@@ -30,7 +30,9 @@ export function MonitorsPage() {
               <tr key={monitor.id}>
                 <td>{monitor.id}</td>
                 <td>
-                  <Link to={`/monitors/${monitor.id}`}>{monitor.name}</Link>
+                  {/* Name was added after monitors already existed in some deployments; fall back to
+                      the id so an unnamed monitor still has a visible, clickable link. */}
+                  <Link to={`/monitors/${monitor.id}`}>{monitor.name || `#${monitor.id}`}</Link>
                 </td>
                 <td>{monitor.monitorType}</td>
               </tr>

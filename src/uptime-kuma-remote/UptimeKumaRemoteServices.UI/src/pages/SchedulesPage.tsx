@@ -32,7 +32,9 @@ export function SchedulesPage() {
               <tr key={schedule.id}>
                 <td>{schedule.id}</td>
                 <td>
-                  <Link to={`/schedules/${schedule.id}`}>{schedule.name}</Link>
+                  {/* Name was added after schedules already existed in some deployments; fall back to
+                      the id so an unnamed schedule still has a visible, clickable link. */}
+                  <Link to={`/schedules/${schedule.id}`}>{schedule.name || `#${schedule.id}`}</Link>
                 </td>
                 <td>{schedule.scheduleType}</td>
                 <td>
