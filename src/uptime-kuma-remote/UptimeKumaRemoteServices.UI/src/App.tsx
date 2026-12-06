@@ -1,5 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { AppLayout } from './layout/AppLayout'
+import { EditMonitorPage } from './pages/EditMonitorPage'
+import { EditSchedulePage } from './pages/EditSchedulePage'
 import { MonitorDetailPage } from './pages/MonitorDetailPage'
 import { MonitorsPage } from './pages/MonitorsPage'
 import { NewMonitorPage } from './pages/NewMonitorPage'
@@ -15,9 +17,11 @@ function App() {
         <Route path="monitors" element={<MonitorsPage />} />
         <Route path="monitors/new" element={<NewMonitorPage />} />
         <Route path="monitors/:id" element={<MonitorDetailPage />} />
+        <Route path="monitors/:id/edit" element={<EditMonitorPage />} />
         <Route path="schedules" element={<SchedulesPage />} />
         <Route path="schedules/new" element={<NewSchedulePage />} />
         <Route path="schedules/:id" element={<ScheduleDetailPage />} />
+        <Route path="schedules/:id/edit" element={<EditSchedulePage />} />
       </Route>
     </Routes>
   )

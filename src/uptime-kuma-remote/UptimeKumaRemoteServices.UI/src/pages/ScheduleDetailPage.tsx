@@ -1,7 +1,13 @@
 import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { getMonitors } from '../api/monitors'
-import { addMonitorToSchedule, getSchedule, getScheduleMonitors, removeMonitorFromSchedule } from '../api/schedules'
+import {
+  addMonitorToSchedule,
+  deleteSchedule,
+  getSchedule,
+  getScheduleMonitors,
+  removeMonitorFromSchedule,
+} from '../api/schedules'
 import { useAsync } from '../hooks/useAsync'
 
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
@@ -9,7 +15,24 @@ const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Frid
 export function ScheduleDetailPage() {
   const { id } = useParams<{ id: string }>()
   const scheduleId = Number(id)
+  const navigate = useNavigate()
   const schedule = useAsync(() => getSchedule(scheduleId), [scheduleId])
+  const [deleteError, setDeleteError] = useState<string | null>(null)
+  const [deleting, setDeleting] = useState(false)
+
+  async function handleDeleteSchedule() {
+    if (!window.confirm('Delete this schedule? This cannot be undone.')) return
+    setDeleteError(null)
+    setDeleting(true)
+
+    try {
+      await deleteSchedule(scheduleId)
+      navigate('/schedules')
+    } catch (err) {
+      setDeleteError(err instanceof Error ? err.message : String(err))
+      setDeleting(false)
+    }
+  }
 
   // Bumped after attach/remove to force the monitors list to refetch.
   const [monitorsVersion, setMonitorsVersion] = useState(0)
@@ -55,7 +78,20 @@ export function ScheduleDetailPage() {
       <p>
         <Link to="/schedules">&larr; Schedules</Link>
       </p>
-      <h2>Schedule {id}</h2>
+      <div className="section-header">
+        <h2>Schedule {id}</h2>
+        {schedule.status === 'success' && (
+          <div>
+            <Link className="button-link" to={`/schedules/${id}/edit`}>
+              Edit
+            </Link>{' '}
+            <button type="button" onClick={handleDeleteSchedule} disabled={deleting}>
+              {deleting ? 'Deleting…' : 'Delete'}
+            </button>
+          </div>
+        )}
+      </div>
+      {deleteError && <p role="alert">{deleteError}</p>}
       {schedule.status === 'error' && <p role="alert">Failed to load schedule: {schedule.error}</p>}
       {schedule.status === 'loading' && <p>Loading…</p>}
       {schedule.status === 'success' && (

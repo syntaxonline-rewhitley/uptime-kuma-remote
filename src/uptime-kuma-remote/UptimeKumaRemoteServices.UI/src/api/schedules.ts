@@ -1,4 +1,4 @@
-import { apiDelete, apiGet, apiPost } from './client'
+import { apiDelete, apiGet, apiPost, apiPut } from './client'
 import type { CreateScheduleInput, MonitorDefinition, ScheduleDefinition, ScheduleMonitorLink } from './types'
 
 export function getSchedules(): Promise<ScheduleDefinition[]> {
@@ -15,6 +15,14 @@ export function getScheduleMonitors(id: number): Promise<MonitorDefinition[]> {
 
 export function createSchedule(input: CreateScheduleInput): Promise<ScheduleDefinition> {
   return apiPost<ScheduleDefinition>('/Schedule', input)
+}
+
+export function updateSchedule(id: number, input: CreateScheduleInput): Promise<ScheduleDefinition> {
+  return apiPut<ScheduleDefinition>(`/Schedule/${id}`, input)
+}
+
+export function deleteSchedule(id: number): Promise<void> {
+  return apiDelete(`/Schedule/${id}`)
 }
 
 // monitorId is a plain int action parameter on the API (not a route segment), so ASP.NET Core

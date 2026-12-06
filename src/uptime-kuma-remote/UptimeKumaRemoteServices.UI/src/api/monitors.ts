@@ -1,4 +1,4 @@
-import { apiGet, apiPost } from './client'
+import { apiDelete, apiGet, apiPost, apiPut } from './client'
 import type { CreateMonitorInput, MonitorDefinition } from './types'
 
 export function getMonitors(): Promise<MonitorDefinition[]> {
@@ -11,4 +11,12 @@ export function getMonitor(id: number): Promise<MonitorDefinition> {
 
 export function createMonitor(input: CreateMonitorInput): Promise<MonitorDefinition> {
   return apiPost<MonitorDefinition>('/Monitor', input)
+}
+
+export function updateMonitor(id: number, input: CreateMonitorInput): Promise<MonitorDefinition> {
+  return apiPut<MonitorDefinition>(`/Monitor/${id}`, input)
+}
+
+export function deleteMonitor(id: number): Promise<void> {
+  return apiDelete(`/Monitor/${id}`)
 }
