@@ -10,6 +10,14 @@ services:
       postgres:
         condition: service_healthy
 
+  uptimekumaremoteservicesui:
+    image: ${DOCKER_REGISTRY-}uptimekumaremoteservicesui
+    build:
+      context: .
+      dockerfile: UptimeKumaRemoteServices.UI/Dockerfile
+    depends_on:
+      - uptimekumaremoteservices
+
   postgres:
     image: postgres:16-alpine
     environment:
