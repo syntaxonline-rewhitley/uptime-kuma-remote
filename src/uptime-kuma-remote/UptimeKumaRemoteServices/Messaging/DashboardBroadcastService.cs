@@ -1,24 +1,29 @@
 using Microsoft.AspNetCore.SignalR;
+using UptimeKumaRemoteServices.Logging;
 
 namespace UptimeKumaRemoteServices.Messaging
 {
-    // Bridges the two RabbitMQ queues to connected dashboard clients over SignalR. The listeners
-    // are shared singletons (MonitorSchedulerBackgroundService also subscribes to the schedule
-    // one), so StartAsync here is just one more idempotent call, not a second connection.
+    // Bridges the two RabbitMQ queues to connected dashboard clients over SignalR, and records the
+    // same events into InMemoryConsoleLogRepository. The listeners are shared singletons
+    // (MonitorSchedulerBackgroundService also subscribes to the schedule one), so StartAsync here
+    // is just one more idempotent call, not a second connection.
     public class DashboardBroadcastService : IHostedService
     {
         private readonly RabbitMqListener<ScheduleChangeMessage> _scheduleListener;
         private readonly RabbitMqListener<MonitorExecutionMessage> _executionListener;
         private readonly IHubContext<DashboardHub> _hubContext;
+        private readonly InMemoryConsoleLogRepository _logRepository;
 
         public DashboardBroadcastService(
             RabbitMqListener<ScheduleChangeMessage> scheduleListener,
             RabbitMqListener<MonitorExecutionMessage> executionListener,
-            IHubContext<DashboardHub> hubContext)
+            IHubContext<DashboardHub> hubContext,
+            InMemoryConsoleLogRepository logRepository)
         {
             _scheduleListener = scheduleListener;
             _executionListener = executionListener;
             _hubContext = hubContext;
+            _logRepository = logRepository;
         }
 
         public async Task StartAsync(CancellationToken cancellationToken)
@@ -32,11 +37,18 @@ namespace UptimeKumaRemoteServices.Messaging
 
         private void OnScheduleChanged(ScheduleChangeMessage message)
         {
+            _logRepository.Add(new ConsoleLogEntry(DateTimeOffset.UtcNow, "Information", "ScheduleChanged", $"Schedule #{message.ScheduleId} {message.ChangeType}", null));
             _ = _hubContext.Clients.All.SendAsync("ScheduleChanged", message);
         }
 
         private void OnMonitorExecuted(MonitorExecutionMessage message)
         {
+            _logRepository.Add(new ConsoleLogEntry(
+                DateTimeOffset.UtcNow,
+                message.Result ? "Information" : "Warning",
+                "MonitorExecuted",
+                $"Monitor '{message.MonitorName}' (#{message.MonitorId}) executed: {(message.Result ? "up" : "down")}",
+                null));
             _ = _hubContext.Clients.All.SendAsync("MonitorExecuted", message);
         }
 

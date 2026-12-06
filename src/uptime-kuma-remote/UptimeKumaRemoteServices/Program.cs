@@ -18,10 +18,10 @@ builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
-// Captures every log entry emitted since the process started (bounded, see ConsoleLog:MaxEntries)
-// so the UI's console log page can show server activity without a separate log shipping setup.
+// Records every ScheduleChanged/MonitorExecuted event actually published over RabbitMQ (bounded,
+// see ConsoleLog:MaxEntries) so the UI's console log page can show that activity. This is
+// deliberately not a general ILogger sink — it should never mirror the container's own console.
 builder.Services.AddSingleton<InMemoryConsoleLogRepository>();
-builder.Services.AddSingleton<ILoggerProvider>(sp => new InMemoryLoggerProvider(sp.GetRequiredService<InMemoryConsoleLogRepository>()));
 
 // Browser clients (e.g. the UI) are only allowed from origins listed in "Cors:AllowedOrigins";
 // with none configured, the policy allows nothing, which is the safe default.
