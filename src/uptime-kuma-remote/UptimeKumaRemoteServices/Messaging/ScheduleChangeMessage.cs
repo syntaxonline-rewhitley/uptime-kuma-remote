@@ -1,6 +1,9 @@
 namespace UptimeKumaRemoteServices.Messaging
 {
-    public record ScheduleChangeMessage(int ScheduleId, string ChangeType);
+    public record ScheduleChangeMessage(int ScheduleId, string ChangeType)
+    {
+        public const string QueueName = "schedule-changes";
+    }
 
     public static class ScheduleChangeType
     {

@@ -12,6 +12,13 @@ export default defineConfig({
         target: 'http://localhost:60493',
         changeOrigin: true,
       },
+      // The dashboard's SignalR connection (see src/realtime); ws: true lets Vite proxy the
+      // WebSocket upgrade, not just the initial HTTP negotiate request.
+      '/hubs': {
+        target: 'http://localhost:49764',
+        changeOrigin: true,
+        ws: true,
+      },
     },
   },
 })

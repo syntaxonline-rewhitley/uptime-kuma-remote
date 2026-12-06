@@ -126,3 +126,56 @@ button[type='submit'] {
 [role='alert'] {
   color: #c0392b;
 }
+
+.connection-badge {
+  padding: 0.2rem 0.6rem;
+  border-radius: 1rem;
+  font-size: 0.85rem;
+  border: 1px solid currentColor;
+}
+
+.connection-badge--connected {
+  color: #2e7d32;
+}
+
+.connection-badge--connecting {
+  color: #b8860b;
+}
+
+.connection-badge--disconnected {
+  color: #c0392b;
+}
+
+.event-feed {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.event-feed__item {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid rgba(128, 128, 128, 0.3);
+  border-radius: 0.25rem;
+}
+
+.event-feed__time {
+  font-variant-numeric: tabular-nums;
+  color: gray;
+  flex-shrink: 0;
+}
+
+.status-up {
+  color: #2e7d32;
+  font-weight: 600;
+}
+
+.status-down {
+  color: #c0392b;
+  font-weight: 600;
+}

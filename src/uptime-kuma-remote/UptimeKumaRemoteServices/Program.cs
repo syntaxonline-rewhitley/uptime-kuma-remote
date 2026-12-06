@@ -26,7 +26,10 @@ builder.Services.AddCors(options =>
     {
         if (corsAllowedOrigins.Length > 0)
         {
-            policy.WithOrigins(corsAllowedOrigins).AllowAnyHeader().AllowAnyMethod();
+            // AllowCredentials is required for the dashboard's SignalR connection to negotiate
+            // cross-origin (its fallback transports send cookies); harmless for the plain REST
+            // calls the rest of the UI makes.
+            policy.WithOrigins(corsAllowedOrigins).AllowAnyHeader().AllowAnyMethod().AllowCredentials();
         }
     });
 });
@@ -38,12 +41,25 @@ builder.Services.AddScoped<MonitorRepository>();
 builder.Services.AddScoped<MonitorUnitOfWork>();
 builder.Services.AddScoped<ScheduleRepository>();
 builder.Services.AddScoped<ScheduleUnitOfWork>();
-builder.Services.AddSingleton<ScheduleChangePublisher>();
-builder.Services.AddSingleton<ScheduleChangeListener>();
 builder.Services.AddScoped<ICommandHandler<ExecuteMonitorCommand, ExecuteMonitorResult>, ExecuteMonitorCommandHandler>();
 builder.Services.AddHttpClient<UptimeKumaService>();
 builder.Services.AddScoped<ExecutionFactory>();
 builder.Services.AddHostedService<MonitorSchedulerBackgroundService>();
+
+// RabbitMQ pub/sub, used to (a) wake the scheduler immediately on a schedule change instead of
+// waiting out its poll interval, and (b) feed the realtime dashboard. Optional in both
+// directions: a down broker degrades to polling-only / a dashboard with no live updates, never
+// a startup failure (see RabbitMqPublisher/RabbitMqListener).
+builder.Services.AddSignalR();
+builder.Services.AddSingleton(sp => new RabbitMqPublisher<ScheduleChangeMessage>(
+    sp.GetRequiredService<IConfiguration>(), ScheduleChangeMessage.QueueName, sp.GetRequiredService<ILogger<RabbitMqPublisher<ScheduleChangeMessage>>>()));
+builder.Services.AddSingleton(sp => new RabbitMqPublisher<MonitorExecutionMessage>(
+    sp.GetRequiredService<IConfiguration>(), MonitorExecutionMessage.QueueName, sp.GetRequiredService<ILogger<RabbitMqPublisher<MonitorExecutionMessage>>>()));
+builder.Services.AddSingleton(sp => new RabbitMqListener<ScheduleChangeMessage>(
+    sp.GetRequiredService<IConfiguration>(), ScheduleChangeMessage.QueueName, sp.GetRequiredService<ILogger<RabbitMqListener<ScheduleChangeMessage>>>()));
+builder.Services.AddSingleton(sp => new RabbitMqListener<MonitorExecutionMessage>(
+    sp.GetRequiredService<IConfiguration>(), MonitorExecutionMessage.QueueName, sp.GetRequiredService<ILogger<RabbitMqListener<MonitorExecutionMessage>>>()));
+builder.Services.AddHostedService<DashboardBroadcastService>();
 
 // Monitor executors are registered by key from configuration (see "MonitorExecutors" in appsettings.json)
 // so adding a new monitor type doesn't require a code change here.
@@ -86,5 +102,6 @@ app.UseCors("ConfiguredOrigins");
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapHub<DashboardHub>("/hubs/dashboard");
 
 app.Run();
