@@ -179,3 +179,68 @@ button[type='submit'] {
   color: #c0392b;
   font-weight: 600;
 }
+
+.console-log {
+  list-style: none;
+  margin: 0;
+  padding: 0.5rem;
+  max-height: 70vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  background: rgba(128, 128, 128, 0.08);
+  border: 1px solid rgba(128, 128, 128, 0.3);
+  border-radius: 0.25rem;
+  font-family: ui-monospace, 'SFMono-Regular', Consolas, monospace;
+  font-size: 0.85rem;
+}
+
+.console-log__entry {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  padding: 0.2rem 0.4rem;
+  border-radius: 0.2rem;
+}
+
+.console-log__time {
+  color: gray;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.console-log__level {
+  flex-shrink: 0;
+  font-weight: 600;
+  min-width: 4.5rem;
+}
+
+.console-log__category {
+  flex-shrink: 0;
+  color: gray;
+}
+
+.console-log__message {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.console-log__exception {
+  margin: 0.25rem 0 0;
+  white-space: pre-wrap;
+  color: #c0392b;
+}
+
+.console-log__entry--error .console-log__level,
+.console-log__entry--critical .console-log__level {
+  color: #c0392b;
+}
+
+.console-log__entry--warning .console-log__level {
+  color: #b8860b;
+}
+
+.console-log__entry--information .console-log__level {
+  color: #2e7d32;
+}

@@ -55,3 +55,12 @@ export interface MonitorExecutionEvent {
   result: boolean
   occurredAt: string
 }
+
+// Mirrors UptimeKumaRemoteServices.Logging.ConsoleLogEntry.
+export interface ConsoleLogEntry {
+  timestamp: string
+  level: string
+  category: string
+  message: string
+  exception: string | null
+}

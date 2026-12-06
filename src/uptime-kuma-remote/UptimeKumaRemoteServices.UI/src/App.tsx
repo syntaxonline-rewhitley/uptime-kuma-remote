@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { AppLayout } from './layout/AppLayout'
+import { ConsoleLogPage } from './pages/ConsoleLogPage'
 import { DashboardPage } from './pages/DashboardPage'
 import { EditMonitorPage } from './pages/EditMonitorPage'
 import { EditSchedulePage } from './pages/EditSchedulePage'
@@ -24,6 +25,7 @@ function App() {
         <Route path="schedules/new" element={<NewSchedulePage />} />
         <Route path="schedules/:id" element={<ScheduleDetailPage />} />
         <Route path="schedules/:id/edit" element={<EditSchedulePage />} />
+        <Route path="console" element={<ConsoleLogPage />} />
       </Route>
     </Routes>
   )

@@ -9,6 +9,7 @@ export function AppLayout() {
           <NavLink to="/dashboard">Dashboard</NavLink>
           <NavLink to="/monitors">Monitors</NavLink>
           <NavLink to="/schedules">Schedules</NavLink>
+          <NavLink to="/console">Console</NavLink>
         </nav>
       </header>
       <main>

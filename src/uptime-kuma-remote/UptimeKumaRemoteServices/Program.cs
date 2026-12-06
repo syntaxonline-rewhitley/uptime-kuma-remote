@@ -3,6 +3,7 @@ using Scalar.AspNetCore;
 using UptimeKumaRemoteServices.Abstractions;
 using UptimeKumaRemoteServices.Commands;
 using UptimeKumaRemoteServices.Common;
+using UptimeKumaRemoteServices.Logging;
 using UptimeKumaRemoteServices.Messaging;
 using UptimeKumaRemoteServices.MonitorExecutors;
 using UptimeKumaRemoteServices.Repository;
@@ -16,6 +17,11 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+
+// Captures every log entry emitted since the process started (bounded, see ConsoleLog:MaxEntries)
+// so the UI's console log page can show server activity without a separate log shipping setup.
+builder.Services.AddSingleton<InMemoryConsoleLogRepository>();
+builder.Services.AddSingleton<ILoggerProvider>(sp => new InMemoryLoggerProvider(sp.GetRequiredService<InMemoryConsoleLogRepository>()));
 
 // Browser clients (e.g. the UI) are only allowed from origins listed in "Cors:AllowedOrigins";
 // with none configured, the policy allows nothing, which is the safe default.
