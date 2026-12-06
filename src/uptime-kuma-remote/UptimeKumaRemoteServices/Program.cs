@@ -78,7 +78,7 @@ builder.Services.AddHostedService<DashboardBroadcastService>();
 // executor libraries (dropped alongside this app's binaries) without needing a project reference.
 foreach (var executorConfig in builder.Configuration.GetSection("MonitorExecutors").GetChildren())
 {
-    var key = executorConfig.Key;
+    var key = executorConfig.Key.ToLower();
     var typeName = executorConfig["Type"]
         ?? throw new InvalidOperationException($"MonitorExecutors:{key}:Type must be configured.");
     var assemblyName = executorConfig["Assembly"]
