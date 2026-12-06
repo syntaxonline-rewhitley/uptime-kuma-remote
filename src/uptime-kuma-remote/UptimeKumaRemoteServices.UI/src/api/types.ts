@@ -22,6 +22,7 @@ export interface PingMonitorConfiguration {
 // System.Text.Json enum serialization.
 export interface ScheduleDefinition {
   id: number
+  name: string
   scheduleType: 'interval' | 'cron' | string
   intervalSeconds: number | null
   cronExpression: string | null
@@ -32,3 +33,9 @@ export interface ScheduleDefinition {
 }
 
 export type CreateScheduleInput = Omit<ScheduleDefinition, 'id'>
+
+// Mirrors UptimeKumaRemoteServices.Repository.ScheduleMonitor, the schedule<->monitor link row.
+export interface ScheduleMonitorLink {
+  scheduleId: number
+  monitorId: number
+}

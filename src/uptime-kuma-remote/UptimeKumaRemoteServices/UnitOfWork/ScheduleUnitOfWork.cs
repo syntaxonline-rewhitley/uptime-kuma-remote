@@ -126,6 +126,7 @@ namespace UptimeKumaRemoteServices.UnitOfWork
 
             return new ScheduleDefinition
             {
+                Name = input.Name,
                 ScheduleType = scheduleType,
                 IntervalSeconds = intervalSeconds,
                 CronExpression = cronExpression,

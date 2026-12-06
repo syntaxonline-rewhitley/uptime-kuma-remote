@@ -5,6 +5,7 @@ namespace UptimeKumaRemoteServices.Repository
     public class ScheduleDefinition
     {
         public int Id { get; set; }
+        public required string Name { get; set; }
 
         // "interval" or "cron", normalized lowercase. Exactly one of IntervalSeconds/CronExpression
         // is populated depending on this value (enforced by ScheduleUnitOfWork, not here).
@@ -56,6 +57,7 @@ namespace UptimeKumaRemoteServices.Repository
                 return null;
             }
 
+            existing.Name = scheduleDefinition.Name;
             existing.ScheduleType = scheduleDefinition.ScheduleType;
             existing.IntervalSeconds = scheduleDefinition.IntervalSeconds;
             existing.CronExpression = scheduleDefinition.CronExpression;

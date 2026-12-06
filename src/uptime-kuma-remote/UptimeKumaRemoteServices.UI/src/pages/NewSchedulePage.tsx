@@ -15,6 +15,7 @@ const DAYS = [
 
 export function NewSchedulePage() {
   const navigate = useNavigate()
+  const [name, setName] = useState('')
   const [scheduleType, setScheduleType] = useState<'interval' | 'cron'>('interval')
   const [intervalSeconds, setIntervalSeconds] = useState(60)
   const [cronExpression, setCronExpression] = useState('')
@@ -37,6 +38,7 @@ export function NewSchedulePage() {
 
     try {
       const schedule = await createSchedule({
+        name,
         scheduleType,
         intervalSeconds: scheduleType === 'interval' ? intervalSeconds : null,
         cronExpression: scheduleType === 'cron' ? cronExpression : null,
@@ -56,6 +58,11 @@ export function NewSchedulePage() {
     <section>
       <h2>New Schedule</h2>
       <form onSubmit={handleSubmit}>
+        <label>
+          Name
+          <input value={name} onChange={(e) => setName(e.target.value)} required />
+        </label>
+
         <fieldset>
           <legend>Trigger</legend>
           <label>

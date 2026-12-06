@@ -1,5 +1,7 @@
+import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { getSchedule, getScheduleMonitors } from '../api/schedules'
+import { getMonitors } from '../api/monitors'
+import { addMonitorToSchedule, getSchedule, getScheduleMonitors, removeMonitorFromSchedule } from '../api/schedules'
 import { useAsync } from '../hooks/useAsync'
 
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
@@ -8,7 +10,45 @@ export function ScheduleDetailPage() {
   const { id } = useParams<{ id: string }>()
   const scheduleId = Number(id)
   const schedule = useAsync(() => getSchedule(scheduleId), [scheduleId])
-  const monitors = useAsync(() => getScheduleMonitors(scheduleId), [scheduleId])
+
+  // Bumped after attach/remove to force the monitors list to refetch.
+  const [monitorsVersion, setMonitorsVersion] = useState(0)
+  const monitors = useAsync(() => getScheduleMonitors(scheduleId), [scheduleId, monitorsVersion])
+  const allMonitors = useAsync(getMonitors, [])
+
+  const [selectedMonitorId, setSelectedMonitorId] = useState('')
+  const [attachError, setAttachError] = useState<string | null>(null)
+  const [attaching, setAttaching] = useState(false)
+
+  const attachedIds = new Set(monitors.status === 'success' ? monitors.data.map((m) => m.id) : [])
+  const availableMonitors =
+    allMonitors.status === 'success' ? allMonitors.data.filter((m) => !attachedIds.has(m.id)) : []
+
+  async function handleAttach() {
+    if (!selectedMonitorId) return
+    setAttachError(null)
+    setAttaching(true)
+
+    try {
+      await addMonitorToSchedule(scheduleId, Number(selectedMonitorId))
+      setSelectedMonitorId('')
+      setMonitorsVersion((v) => v + 1)
+    } catch (err) {
+      setAttachError(err instanceof Error ? err.message : String(err))
+    } finally {
+      setAttaching(false)
+    }
+  }
+
+  async function handleRemove(monitorId: number) {
+    setAttachError(null)
+    try {
+      await removeMonitorFromSchedule(scheduleId, monitorId)
+      setMonitorsVersion((v) => v + 1)
+    } catch (err) {
+      setAttachError(err instanceof Error ? err.message : String(err))
+    }
+  }
 
   return (
     <section>
@@ -20,6 +60,8 @@ export function ScheduleDetailPage() {
       {schedule.status === 'loading' && <p>Loading…</p>}
       {schedule.status === 'success' && (
         <dl>
+          <dt>Name</dt>
+          <dd>{schedule.data.name}</dd>
           <dt>Type</dt>
           <dd>{schedule.data.scheduleType}</dd>
           <dt>Trigger</dt>
@@ -53,11 +95,34 @@ export function ScheduleDetailPage() {
         <ul>
           {monitors.data.map((monitor) => (
             <li key={monitor.id}>
-              <Link to={`/monitors/${monitor.id}`}>{monitor.name}</Link>
+              <Link to={`/monitors/${monitor.id}`}>{monitor.name}</Link>{' '}
+              <button type="button" onClick={() => handleRemove(monitor.id)}>
+                Remove
+              </button>
             </li>
           ))}
         </ul>
       )}
+
+      {allMonitors.status === 'success' && availableMonitors.length > 0 && (
+        <p>
+          <label>
+            Attach monitor
+            <select value={selectedMonitorId} onChange={(e) => setSelectedMonitorId(e.target.value)}>
+              <option value="">Select a monitor…</option>
+              {availableMonitors.map((monitor) => (
+                <option key={monitor.id} value={monitor.id}>
+                  {monitor.name}
+                </option>
+              ))}
+            </select>
+          </label>{' '}
+          <button type="button" disabled={!selectedMonitorId || attaching} onClick={handleAttach}>
+            {attaching ? 'Attaching…' : 'Attach'}
+          </button>
+        </p>
+      )}
+      {attachError && <p role="alert">{attachError}</p>}
     </section>
   )
 }

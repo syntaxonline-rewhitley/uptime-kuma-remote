@@ -21,6 +21,7 @@ export function SchedulesPage() {
           <thead>
             <tr>
               <th>Id</th>
+              <th>Name</th>
               <th>Type</th>
               <th>Trigger</th>
               <th>Enabled</th>
@@ -29,8 +30,9 @@ export function SchedulesPage() {
           <tbody>
             {schedules.data.map((schedule) => (
               <tr key={schedule.id}>
+                <td>{schedule.id}</td>
                 <td>
-                  <Link to={`/schedules/${schedule.id}`}>{schedule.id}</Link>
+                  <Link to={`/schedules/${schedule.id}`}>{schedule.name}</Link>
                 </td>
                 <td>{schedule.scheduleType}</td>
                 <td>

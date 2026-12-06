@@ -52,6 +52,7 @@ namespace UptimeKumaRemoteServices.Repository
                 schedule.HasKey(s => s.Id);
                 schedule.Property(s => s.Id).ValueGeneratedOnAdd();
                 schedule.Property(s => s.ScheduleType).IsRequired().HasMaxLength(20);
+                schedule.Property(s => s.Name).IsRequired();
                 schedule.Property(s => s.CronExpression).HasMaxLength(200);
                 schedule.Property(s => s.Enabled).IsRequired();
                 schedule.Property(s => s.AllowedDaysOfWeek).HasConversion(daysOfWeekConverter, daysOfWeekComparer);
