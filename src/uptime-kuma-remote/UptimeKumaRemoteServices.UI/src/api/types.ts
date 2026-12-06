@@ -61,12 +61,15 @@ export interface MonitorExecutionEvent {
   occurredAt: string
 }
 
-// Mirrors UptimeKumaRemoteServices.Controllers.MonitorStatusResponse.
+// Mirrors UptimeKumaRemoteServices.Controllers.MonitorStatusResponse. nextRunAt is the earliest
+// upcoming trigger across the monitor's enabled schedules (null if it has none); it ignores each
+// schedule's allowed-day/allowed-time-of-day window, so it's a hint, not a guarantee.
 export interface MonitorStatus {
   monitorId: number
   monitorName: string
   status: 'up' | 'down' | 'unknown' | string
-  occurredAt: string | null
+  lastRunAt: string | null
+  nextRunAt: string | null
 }
 
 // Mirrors UptimeKumaRemoteServices.Logging.ConsoleLogEntry.

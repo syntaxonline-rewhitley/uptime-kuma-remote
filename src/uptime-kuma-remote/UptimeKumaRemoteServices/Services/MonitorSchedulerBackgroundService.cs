@@ -149,6 +149,26 @@ public class MonitorSchedulerBackgroundService : BackgroundService
         };
     }
 
+    // Used by the dashboard's "Next Run" column: when this schedule's own trigger (interval or
+    // cron) will next fire, based on the same in-memory last-run timestamp PollOnceAsync uses.
+    // Deliberately ignores the allowed-day/allowed-time-of-day window — folding that in would mean
+    // searching forward for the next valid window too, which is more precision than a dashboard
+    // hint needs; the value can occasionally show a time that's technically outside the window.
+    public DateTimeOffset? GetNextRunAt(ScheduleDefinition schedule)
+    {
+        var lastRun = _lastRunAt.TryGetValue(schedule.Id, out var lastRunValue) ? lastRunValue : (DateTimeOffset?)null;
+        var now = DateTimeOffset.UtcNow;
+
+        return schedule.ScheduleType switch
+        {
+            "interval" => (lastRun ?? now) + TimeSpan.FromSeconds(schedule.IntervalSeconds!.Value),
+            "cron" => CronExpression.Parse(schedule.CronExpression!).GetNextOccurrence((lastRun ?? now).UtcDateTime, inclusive: false) is { } next
+                ? new DateTimeOffset(next, TimeSpan.Zero)
+                : null,
+            _ => null
+        };
+    }
+
     // Looks for a cron occurrence in (lastRun, now]. On the first poll after startup (no lastRun yet),
     // only looks back one polling interval, rather than firing every historical occurrence at once.
     private bool IsCronDue(string cronExpressionText, DateTimeOffset now, DateTimeOffset? lastRun)

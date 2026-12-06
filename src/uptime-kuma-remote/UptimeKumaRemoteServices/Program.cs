@@ -55,7 +55,11 @@ builder.Services.AddScoped<ScheduleUnitOfWork>();
 builder.Services.AddScoped<ICommandHandler<ExecuteMonitorCommand, ExecuteMonitorResult>, ExecuteMonitorCommandHandler>();
 builder.Services.AddHttpClient<UptimeKumaService>();
 builder.Services.AddScoped<ExecutionFactory>();
-builder.Services.AddHostedService<MonitorSchedulerBackgroundService>();
+// Registered as itself too (not just IHostedService) so MonitorStatusController can call its
+// GetNextRunAt for the dashboard's "Next Run" column, reusing the same in-memory last-run state
+// the scheduler already tracks.
+builder.Services.AddSingleton<MonitorSchedulerBackgroundService>();
+builder.Services.AddHostedService(sp => sp.GetRequiredService<MonitorSchedulerBackgroundService>());
 
 // RabbitMQ pub/sub, used to (a) wake the scheduler immediately on a schedule change instead of
 // waiting out its poll interval, and (b) feed the realtime dashboard. Optional in both

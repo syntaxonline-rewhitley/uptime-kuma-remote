@@ -4,6 +4,10 @@ import { useDashboardEvents } from '../hooks/useDashboardEvents'
 
 const PAGE_SIZE = 10
 
+function formatTimestamp(value: string | null) {
+  return value ? new Date(value).toLocaleString() : '—'
+}
+
 export function DashboardPage() {
   const { status, monitorStatuses } = useDashboardEvents()
   const monitors = Object.values(monitorStatuses).sort((a, b) => a.monitorName.localeCompare(b.monitorName))
@@ -28,6 +32,8 @@ export function DashboardPage() {
               <tr>
                 <th>Status</th>
                 <th>Name</th>
+                <th>Last Run</th>
+                <th>Next Run</th>
               </tr>
             </thead>
             <tbody>
@@ -39,6 +45,8 @@ export function DashboardPage() {
                   <td>
                     <Link to={`/monitors/${monitor.monitorId}`}>{monitor.monitorName || `#${monitor.monitorId}`}</Link>
                   </td>
+                  <td>{formatTimestamp(monitor.lastRunAt)}</td>
+                  <td>{formatTimestamp(monitor.nextRunAt)}</td>
                 </tr>
               ))}
             </tbody>
