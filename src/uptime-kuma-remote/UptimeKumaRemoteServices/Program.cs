@@ -5,7 +5,7 @@ using UptimeKumaRemoteServices.Commands;
 using UptimeKumaRemoteServices.Common;
 using UptimeKumaRemoteServices.Logging;
 using UptimeKumaRemoteServices.Messaging;
-using UptimeKumaRemoteServices.MonitorExecutors;
+using UptimeKumaRemoteServices.Monitors;
 using UptimeKumaRemoteServices.Repository;
 using UptimeKumaRemoteServices.Services;
 using UptimeKumaRemoteServices.UnitOfWork;

@@ -3,5 +3,6 @@
     <Build />
   </Project>
   <Project Path="UptimeKumaRemoteServices.Common/UptimeKumaRemoteServices.Common.csproj" />
+  <Project Path="UptimeKumaRemoteServices.Monitors/UptimeKumaRemoteServices.Monitors.csproj" />
   <Project Path="UptimeKumaRemoteServices/UptimeKumaRemoteServices.csproj" />
 </Solution>

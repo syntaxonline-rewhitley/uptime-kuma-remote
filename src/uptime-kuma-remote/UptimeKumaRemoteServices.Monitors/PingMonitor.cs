@@ -1,6 +1,6 @@
 ﻿using System.Net.NetworkInformation;
 using UptimeKumaRemoteServices.Common;
-namespace UptimeKumaRemoteServices.MonitorExecutors;
+namespace UptimeKumaRemoteServices.Monitors;
 
 public class PingMonitorConfiguration
 {
@@ -8,7 +8,7 @@ public class PingMonitorConfiguration
     public int TimeoutMs { get; set; } = 5000;
 }
 
-public class PingMonitorExecutor : MonitorExecutor<PingMonitorConfiguration>
+public class PingMonitor : MonitorExecutor<PingMonitorConfiguration>
 {
     protected override void Validate(PingMonitorConfiguration configuration)
     {

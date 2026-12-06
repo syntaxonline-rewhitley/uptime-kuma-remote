@@ -24,6 +24,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\UptimeKumaRemoteServices.Common\UptimeKumaRemoteServices.Common.csproj" />
+    <ProjectReference Include="..\UptimeKumaRemoteServices.Monitors\UptimeKumaRemoteServices.Monitors.csproj" />
   </ItemGroup>
 
 </Project>

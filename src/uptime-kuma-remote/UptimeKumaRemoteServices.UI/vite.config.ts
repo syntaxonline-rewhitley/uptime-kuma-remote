@@ -9,13 +9,13 @@ export default defineConfig({
     // can call same-origin paths (see src/api/client.ts) without CORS.
     proxy: {
       '/api': {
-        target: 'http://localhost:60493',
+        target: 'http://localhost:61422',
         changeOrigin: true,
       },
       // The dashboard's SignalR connection (see src/realtime); ws: true lets Vite proxy the
       // WebSocket upgrade, not just the initial HTTP negotiate request.
       '/hubs': {
-        target: 'http://localhost:5173',
+        target: 'http://host.docker.internal:5173',
         changeOrigin: true,
         ws: true,
       },
