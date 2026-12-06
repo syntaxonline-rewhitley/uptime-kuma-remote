@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using UptimeKumaRemoteServices.Messaging;
 using UptimeKumaRemoteServices.Repository;
 using UptimeKumaRemoteServices.UnitOfWork;
 using CronExpression = Cronos.CronExpression;
@@ -8,19 +9,28 @@ namespace UptimeKumaRemoteServices.Services;
 // Polls enabled schedules on a fixed cadence and executes each attached monitor once its
 // schedule's IntervalSeconds has elapsed. Last-run timestamps live only in memory (lost on
 // restart), matching the rest of the app's in-memory persistence story.
+//
+// Also listens for "schedule changed" messages over RabbitMQ (published by ScheduleUnitOfWork)
+// to re-sync immediately instead of waiting out the rest of the polling interval. The listener is
+// a latency optimization only: polling alone already re-reads every schedule from the database on
+// every tick, so a missed or delayed message is harmless.
 public class MonitorSchedulerBackgroundService : BackgroundService
 {
     private readonly IServiceScopeFactory _scopeFactory;
+    private readonly ScheduleChangeListener _changeListener;
     private readonly ILogger<MonitorSchedulerBackgroundService> _logger;
     private readonly TimeSpan _pollingInterval;
     private readonly ConcurrentDictionary<int, DateTimeOffset> _lastRunAt = new();
+    private readonly SemaphoreSlim _wakeSignal = new(0, 1);
 
     public MonitorSchedulerBackgroundService(
         IServiceScopeFactory scopeFactory,
+        ScheduleChangeListener changeListener,
         IConfiguration configuration,
         ILogger<MonitorSchedulerBackgroundService> logger)
     {
         _scopeFactory = scopeFactory;
+        _changeListener = changeListener;
         _logger = logger;
 
         var pollingIntervalSeconds = configuration.GetValue("MonitorScheduler:PollingIntervalSeconds", 1);
@@ -29,6 +39,9 @@ public class MonitorSchedulerBackgroundService : BackgroundService
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
+        _changeListener.MessageReceived += OnScheduleChanged;
+        await _changeListener.StartAsync(stoppingToken);
+
         while (!stoppingToken.IsCancellationRequested)
         {
             try
@@ -43,12 +56,34 @@ public class MonitorSchedulerBackgroundService : BackgroundService
 
             try
             {
-                await Task.Delay(_pollingInterval, stoppingToken);
+                var delay = Task.Delay(_pollingInterval, stoppingToken);
+                var wake = _wakeSignal.WaitAsync(stoppingToken);
+                await Task.WhenAny(delay, wake);
             }
             catch (OperationCanceledException)
             {
                 break;
             }
+        }
+
+        _changeListener.MessageReceived -= OnScheduleChanged;
+    }
+
+    private void OnScheduleChanged(ScheduleChangeMessage message)
+    {
+        if (message.ChangeType == ScheduleChangeType.Deleted)
+        {
+            _lastRunAt.TryRemove(message.ScheduleId, out _);
+        }
+
+        // Best-effort wake-up: a pending signal already covers this change, so a races where
+        // two messages arrive close together and both try to release is harmless to swallow.
+        try
+        {
+            _wakeSignal.Release();
+        }
+        catch (SemaphoreFullException)
+        {
         }
     }
 

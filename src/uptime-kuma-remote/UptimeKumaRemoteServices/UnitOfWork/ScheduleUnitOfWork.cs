@@ -1,4 +1,5 @@
 using UptimeKumaRemoteServices.Common;
+using UptimeKumaRemoteServices.Messaging;
 using UptimeKumaRemoteServices.Repository;
 using CronExpression = Cronos.CronExpression;
 using CronFormatException = Cronos.CronFormatException;
@@ -15,21 +16,31 @@ namespace UptimeKumaRemoteServices.UnitOfWork
 
         private readonly ScheduleRepository _scheduleRepository;
         private readonly MonitorRepository _monitorRepository;
+        private readonly ScheduleChangePublisher _changePublisher;
 
-        public ScheduleUnitOfWork(ScheduleRepository scheduleRepository, MonitorRepository monitorRepository)
+        public ScheduleUnitOfWork(ScheduleRepository scheduleRepository, MonitorRepository monitorRepository, ScheduleChangePublisher changePublisher)
         {
             _scheduleRepository = scheduleRepository;
             _monitorRepository = monitorRepository;
+            _changePublisher = changePublisher;
         }
 
         public async Task<ScheduleDefinition> CreateScheduleAsync(ScheduleDefinition scheduleDefinition)
         {
-            return await _scheduleRepository.CreateAsync(ValidatedCopy(scheduleDefinition));
+            var result = await _scheduleRepository.CreateAsync(ValidatedCopy(scheduleDefinition));
+            _changePublisher.Publish(result.Id, ScheduleChangeType.Created);
+            return result;
         }
 
         public async Task<ScheduleDefinition?> UpdateScheduleAsync(int id, ScheduleDefinition scheduleDefinition)
         {
-            return await _scheduleRepository.UpdateAsync(id, ValidatedCopy(scheduleDefinition));
+            var result = await _scheduleRepository.UpdateAsync(id, ValidatedCopy(scheduleDefinition));
+            if (result is not null)
+            {
+                _changePublisher.Publish(id, ScheduleChangeType.Updated);
+            }
+
+            return result;
         }
 
         public async Task<ScheduleDefinition?> GetScheduleAsync(int id)
@@ -39,7 +50,13 @@ namespace UptimeKumaRemoteServices.UnitOfWork
 
         public async Task<bool> DeleteScheduleAsync(int id)
         {
-            return await _scheduleRepository.DeleteAsync(id);
+            var deleted = await _scheduleRepository.DeleteAsync(id);
+            if (deleted)
+            {
+                _changePublisher.Publish(id, ScheduleChangeType.Deleted);
+            }
+
+            return deleted;
         }
 
         public async Task<List<ScheduleDefinition>> GetSchedulesAsync(int? monitorId, bool? enabled)
@@ -60,7 +77,9 @@ namespace UptimeKumaRemoteServices.UnitOfWork
                 throw new MonitorValidationException($"MonitorId {monitorId} does not reference an existing monitor.");
             }
 
-            return await _scheduleRepository.AddMonitorAsync(scheduleId, monitorId);
+            var result = await _scheduleRepository.AddMonitorAsync(scheduleId, monitorId);
+            _changePublisher.Publish(scheduleId, ScheduleChangeType.MonitorsChanged);
+            return result;
         }
 
         // Returns null when the schedule doesn't exist.
@@ -76,7 +95,13 @@ namespace UptimeKumaRemoteServices.UnitOfWork
 
         public async Task<bool> RemoveMonitorFromScheduleAsync(int scheduleId, int monitorId)
         {
-            return await _scheduleRepository.RemoveMonitorAsync(scheduleId, monitorId);
+            var removed = await _scheduleRepository.RemoveMonitorAsync(scheduleId, monitorId);
+            if (removed)
+            {
+                _changePublisher.Publish(scheduleId, ScheduleChangeType.MonitorsChanged);
+            }
+
+            return removed;
         }
 
         // Rejects a bad trigger (interval/cron) or allowed-window constraint before anything is stored.
