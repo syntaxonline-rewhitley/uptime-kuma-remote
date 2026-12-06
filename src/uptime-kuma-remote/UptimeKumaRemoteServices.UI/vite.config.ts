@@ -9,7 +9,7 @@ export default defineConfig({
     // can call same-origin paths (see src/api/client.ts) without CORS.
     proxy: {
       '/api': {
-        target: 'http://localhost:5234',
+        target: 'http://localhost:49764',
         changeOrigin: true,
       },
     },
