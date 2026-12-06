@@ -1,24 +1,16 @@
 import * as signalR from '@microsoft/signalr'
 import { useEffect, useState } from 'react'
 import { getMonitorStatuses } from '../api/monitorStatus'
-import type { MonitorExecutionEvent, MonitorStatus, ScheduleChangeEvent } from '../api/types'
+import type { MonitorExecutionEvent, MonitorStatus } from '../api/types'
 import { DASHBOARD_HUB_URL } from '../realtime/dashboardHub'
 
 export type ConnectionStatus = 'connecting' | 'connected' | 'disconnected'
 
-export type DashboardEvent =
-  | { id: string; receivedAt: Date; kind: 'schedule'; payload: ScheduleChangeEvent }
-  | { id: string; receivedAt: Date; kind: 'execution'; payload: MonitorExecutionEvent }
-
-const MAX_EVENTS = 50
-
-// Connects once per mount to the dashboard SignalR hub and keeps the most recent events
-// (newest first), plus each monitor's latest known status (seeded from GET /api/MonitorStatus,
-// then kept current from the same connection's MonitorExecuted events). Reconnects
-// automatically; the connection itself is the only source of "connected"/"disconnected" status
-// shown in the UI.
+// Connects once per mount to the dashboard SignalR hub and keeps each monitor's latest known
+// status (seeded from GET /api/MonitorStatus, then kept current from MonitorExecuted events on
+// the same connection). Reconnects automatically; the connection itself is the only source of
+// "connected"/"disconnected" status shown in the UI.
 export function useDashboardEvents() {
-  const [events, setEvents] = useState<DashboardEvent[]>([])
   const [status, setStatus] = useState<ConnectionStatus>('connecting')
   const [monitorStatuses, setMonitorStatuses] = useState<Record<number, MonitorStatus>>({})
 
@@ -40,16 +32,7 @@ export function useDashboardEvents() {
       .withAutomaticReconnect()
       .build()
 
-    connection.on('ScheduleChanged', (payload: ScheduleChangeEvent) => {
-      setEvents((prev) =>
-        [{ id: crypto.randomUUID(), receivedAt: new Date(), kind: 'schedule' as const, payload }, ...prev].slice(0, MAX_EVENTS),
-      )
-    })
-
     connection.on('MonitorExecuted', (payload: MonitorExecutionEvent) => {
-      setEvents((prev) =>
-        [{ id: crypto.randomUUID(), receivedAt: new Date(), kind: 'execution' as const, payload }, ...prev].slice(0, MAX_EVENTS),
-      )
       setMonitorStatuses((prev) => ({
         ...prev,
         [payload.monitorId]: {
@@ -75,5 +58,5 @@ export function useDashboardEvents() {
     }
   }, [])
 
-  return { events, status, monitorStatuses }
+  return { status, monitorStatuses }
 }
