@@ -28,7 +28,8 @@ function describeEvent(event: DashboardEvent) {
 }
 
 export function DashboardPage() {
-  const { events, status } = useDashboardEvents()
+  const { events, status, monitorStatuses } = useDashboardEvents()
+  const monitors = Object.values(monitorStatuses).sort((a, b) => a.monitorName.localeCompare(b.monitorName))
 
   return (
     <section>
@@ -37,6 +38,20 @@ export function DashboardPage() {
         <span className={`connection-badge connection-badge--${status}`}>{status}</span>
       </div>
 
+      <h3>Monitors</h3>
+      {monitors.length === 0 && <p>No monitors yet.</p>}
+      {monitors.length > 0 && (
+        <ul className="monitor-status-list">
+          {monitors.map((monitor) => (
+            <li key={monitor.monitorId}>
+              <span className={`status-ball status-ball--${monitor.status}`} aria-label={monitor.status} />
+              <Link to={`/monitors/${monitor.monitorId}`}>{monitor.monitorName || `#${monitor.monitorId}`}</Link>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <h3>Activity</h3>
       {events.length === 0 && <p>No events yet. Create or run a monitor or schedule to see activity here.</p>}
       {events.length > 0 && (
         <ul className="event-feed">

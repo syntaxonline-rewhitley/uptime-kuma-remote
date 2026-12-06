@@ -56,6 +56,14 @@ export interface MonitorExecutionEvent {
   occurredAt: string
 }
 
+// Mirrors UptimeKumaRemoteServices.Controllers.MonitorStatusResponse.
+export interface MonitorStatus {
+  monitorId: number
+  monitorName: string
+  status: 'up' | 'down' | 'unknown' | string
+  occurredAt: string | null
+}
+
 // Mirrors UptimeKumaRemoteServices.Logging.ConsoleLogEntry.
 export interface ConsoleLogEntry {
   timestamp: string

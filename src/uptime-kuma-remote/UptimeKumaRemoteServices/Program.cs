@@ -24,6 +24,10 @@ builder.Services.AddOpenApi();
 // deliberately not a general ILogger sink — it should never mirror the container's own console.
 builder.Services.AddSingleton<InMemoryConsoleLogRepository>();
 
+// Tracks each monitor's latest execution result (from any schedule) since the process started,
+// so the dashboard can show an up/down indicator per monitor.
+builder.Services.AddSingleton<MonitorStatusRepository>();
+
 // Browser clients (e.g. the UI) are only allowed from origins listed in "Cors:AllowedOrigins";
 // with none configured, the policy allows nothing, which is the safe default.
 var corsAllowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
