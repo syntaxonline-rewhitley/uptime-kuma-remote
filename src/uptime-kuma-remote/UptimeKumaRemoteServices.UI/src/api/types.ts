@@ -9,12 +9,17 @@ export interface MonitorDefinition {
 
 export type CreateMonitorInput = Omit<MonitorDefinition, 'id'>
 
-// Mirrors UptimeKumaRemoteServices.MonitorExecutors.PingMonitorConfiguration,
-// the only monitor type the API currently executes.
+// Mirrors UptimeKumaRemoteServices.Monitors.PingMonitorConfiguration.
 export interface PingMonitorConfiguration {
   host: string
   timeoutMs: number
 }
+
+// Mirrors UptimeKumaRemoteServices.Monitors.KumaRemoteMonitorConfiguration, which has no fields.
+export type KumaRemoteMonitorConfiguration = Record<string, never>
+
+// Keys must match "MonitorExecutors" in appsettings.json.
+export type MonitorType = 'ping' | 'kumaRemote'
 
 // Mirrors UptimeKumaRemoteServices.Repository.ScheduleDefinition.
 // AllowedDaysOfWeek comes over the wire as System.DayOfWeek's numeric
